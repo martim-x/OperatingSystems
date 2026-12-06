@@ -1,0 +1,602 @@
+{
+  "title": {
+    "discipline": "Операционные системы",
+    "work_kind": "Лабораторная работа № 7",
+    "work_name": "КОМПЬЮТЕРНОЕ ВРЕМЯ",
+    "checker": "Проверил: Ассистент Савельева М. Г."
+  },
+  "meta": {
+    "title": "Лабораторная работа № 7. Компьютерное время"
+  },
+  "blocks": [
+    {
+      "type": "element",
+      "text": "Введение"
+    },
+    {
+      "type": "p",
+      "text": "Календарные отметки времени используются для привязки событий к дате. Измерение длительности требует другой шкалы: её отсчёты должны сохранять порядок при изменении системного календаря. Для формирования периодических уведомлений операционные системы предоставляют таймеры."
+    },
+    {
+      "type": "p",
+      "text": "Цель работы – получить практические навыки работы с компьютерным временем в Windows и Linux. Для достижения цели поставлены следующие задачи:"
+    },
+    {
+      "type": "enum",
+      "items": [
+        "получить локальное календарное время и вычислить смещение относительно UTC;",
+        "измерить число итераций по монотонной шкале и по сигналам ожидающего таймера;",
+        "реализовать вычисление простых чисел в двух дочерних процессах и дождаться их штатного завершения;",
+        "измерить реальные задержки Sleep в двух режимах;",
+        "сравнить наблюдаемый шаг и стоимость чтения шести источников времени."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Эксперименты проведены в Windows 11 x64 и Ubuntu под WSL 2. Для Windows применён MSVC, для Linux – GCC. Программы собраны в режиме C17 с включённой оптимизацией и трактовкой предупреждений как ошибок. Исходные тексты приведены в приложении А."
+    },
+    {
+      "type": "h1",
+      "text": "Работа со временем и таймерами"
+    },
+    {
+      "type": "h2",
+      "text": "Локальное время и смещение UTC"
+    },
+    {
+      "type": "p",
+      "text": "В Lab-07a один момент представлен в UTC и в локальной зоне. В Windows GetSystemTime возвращает исходные поля UTC, а SystemTimeToTzSpecificLocalTimeEx переводит именно этот момент в локальные поля. Оба набора преобразуются через SystemTimeToFileTime. Разность полученных 100-наносекундных отсчётов делится на 600 000 000 для получения смещения в минутах. Готовое значение смещения не запрашивается."
+    },
+    {
+      "type": "p",
+      "text": "В Linux функции gmtime_r и localtime_r преобразуют одну метку time в календарные поля. Для расчёта разности учитывается число прошедших календарных дней, поэтому переход через полночь и границу года не ломает вычисление. Исходные тексты приведены в листингах @лист:code_windows_a и @лист:code_linux_a соответственно."
+    },
+    {
+      "type": "h2",
+      "text": "Цикл счёта по показаниям часов"
+    },
+    {
+      "type": "p",
+      "text": "Lab-07b выполняет цикл без задержек и проверяет время через каждые 4096 итераций. В Windows отсчёт ведётся по QueryPerformanceCounter. В Linux отметки 5, 10 и 15 с определены через CLOCK_PROCESS_CPUTIME_ID, а после цикла CLOCK_MONOTONIC показывает прошедшее время. Исходные тексты приведены в листингах @лист:code_windows_b и @лист:code_linux_b соответственно."
+    },
+    {
+      "type": "p",
+      "text": "В отдельном тесте Linux пользовательскому процессу передавались SIGSTOP и SIGCONT с паузой в две секунды. На завершение потребовалось около 17 с реального времени при 15 с процессорного времени. Этот прогон проверяет выбор шкалы; стандартный прогон без паузы показан далее."
+    },
+    {
+      "type": "p",
+      "text": "При положительном смещении локальные часы опережают UTC. В отдельных Linux-прогонах переменная TZ задавалась только тестируемому процессу. Среди проверенных смещений есть +05:45 и −03:30, а большие смещения позволяют проверить переход даты. Эти тесты не изменяют часовой пояс системы и не заменяют контроль перехода на летнее время."
+    },
+    {
+      "type": "h2",
+      "text": "Цикл счёта по сигналу таймера"
+    },
+    {
+      "type": "p",
+      "text": "В Windows приложение Lab-07c создаёт синхронизирующий ожидающий таймер с первым срабатыванием через 3 с и периодом 3000 мс. После блока из 4096 инкрементов выполняется неблокирующая проверка его состояния. В Linux таймер запускается через timerfd на шкале CLOCK_MONOTONIC; неблокирующее чтение возвращает число накопленных истечений. При их объединении программа явно сообщает об этом и выводит текущий счётчик на последней полученной отметке; значения пропущенных контрольных точек не восстанавливаются."
+    },
+    {
+      "type": "p",
+      "text": "Исходные тексты приведены в листингах @лист:code_windows_c и @лист:code_linux_c соответственно."
+    },
+    {
+      "type": "h2",
+      "text": "Результаты запуска часов и таймеров"
+    },
+    {
+      "type": "p",
+      "text": "При проверке Lab-07a контролировались формат календарной метки и смещение UTC. Для Lab-07b и Lab-07c сверялись время контрольных точек и рост счётчика. Результаты Windows приведены на рисунке @рис:windows_base."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/windows-base.png",
+      "caption": "Календарное время и счётчики итераций в Windows",
+      "label": "windows_base",
+      "width_cm": 12.1
+    },
+    {
+      "type": "p",
+      "text": "В Windows локальное время имело смещение +03:00. К пятому сигналу счётчик Lab-07c достиг 46 454 169 600. Результаты Ubuntu под WSL 2 показаны на рисунке @рис:linux_base."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/linux-base.png",
+      "caption": "Календарное время и счётчики итераций в Linux",
+      "label": "linux_base",
+      "width_cm": 12.1
+    },
+    {
+      "type": "p",
+      "text": "В Linux к 15-й секунде счётчик Lab-07c достиг 47 815 708 672. В обоих запусках получены все пять отметок от 3 до 15 с."
+    },
+    {
+      "type": "h2",
+      "text": "Выводы по разделу"
+    },
+    {
+      "type": "p",
+      "text": "Календарное смещение вычислено для одного момента. В Linux отдельно измерены процессорное и реальное время. Между сигналами таймера Lab-07c продолжает выполнять итерации."
+    },
+    {
+      "type": "h1",
+      "text": "Простые числа и дочерние процессы"
+    },
+    {
+      "type": "h2",
+      "text": "Самостоятельный запуск Lab-07x"
+    },
+    {
+      "type": "p",
+      "text": "Кандидаты перебираются последовательно. Чётные кандидаты, кроме 2, отклоняются сразу; для нечётных выполняется проверка нечётных делителей до квадратного корня. Граница проверяется делением, что исключает переполнение при возведении делителя в квадрат. В обычном режиме выводятся десять первых простых чисел и прошедшее время. Исходные тексты приведены в листингах @лист:code_windows_x и @лист:code_linux_x соответственно."
+    },
+    {
+      "type": "p",
+      "text": "Последовательность и итоговое сообщение Windows представлены на рисунке @рис:windows_prime."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/windows-prime.png",
+      "caption": "Нумерованный ряд простых чисел в Windows",
+      "label": "windows_prime",
+      "width_cm": 15.0
+    },
+    {
+      "type": "p",
+      "text": "Десятое простое число равно 29."
+    },
+    {
+      "type": "p",
+      "text": "Аргумент --count задаёт число результатов, поэтому проверка последовательности имеет точный ожидаемый итог. Тест для 12 значений сравнивает каждый номер и каждое число, включая 31 и 37, которые следуют за значениями на рисунке. Кроме того, проверяется, что программа сообщает длительность и отклоняет отрицательное количество и переполнение при разборе аргумента."
+    },
+    {
+      "type": "p",
+      "text": "Номер увеличивается только у кандидата, прошедшего проверку. Так составные числа не оставляют пропусков в нумерации. Например, кандидат 9 исключается делением на 3, а результат под номером 5 соответствует следующему простому числу 11. В самостоятельном режиме выводятся все запрошенные значения."
+    },
+    {
+      "type": "h2",
+      "text": "Проверка последовательности в Linux"
+    },
+    {
+      "type": "p",
+      "text": "При том же числе запрошенных значений в Ubuntu получен тот же ряд, что показано на рисунке @рис:linux_prime."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/linux-prime.png",
+      "caption": "Нумерованный ряд простых чисел в Linux",
+      "label": "linux_prime",
+      "width_cm": 15.0
+    },
+    {
+      "type": "p",
+      "text": "Время короткого запуска зависит от разрешения часов и нагрузки стенда. По нему не оценивается преимущество одной платформы над другой."
+    },
+    {
+      "type": "h2",
+      "text": "Запуск и ожидание двух процессов"
+    },
+    {
+      "type": "p",
+      "text": "Lab-07d без параметров запускает два экземпляра Lab-07x на 60 и 120 с. Сначала создаются оба процесса, затем родитель переходит к ожиданию. В Windows используются CreateProcessW и WaitForMultipleObjects, в Linux – fork, exec и waitpid. В режиме с ограничением времени каждый дочерний процесс выводит первые пять найденных простых чисел для демонстрации, продолжает вычисления до своего срока и при штатном выходе сообщает время, PID и полное число находок. Исходные тексты приведены в листингах @лист:code_windows_d и @лист:code_linux_d соответственно."
+    },
+    {
+      "type": "p",
+      "text": "Дочерняя программа измеряет вычисление по монотонной шкале. Родитель измеряет интервал от создания процесса до уведомления о выходе. PID связывает начало и конец одного запуска. В интеграционном тесте оба запуска предшествуют первому выходу, а родитель работает около 120 с вместо 180 с при последовательном запуске."
+    },
+    {
+      "type": "h2",
+      "text": "Результаты штатных запусков Lab-07d"
+    },
+    {
+      "type": "p",
+      "text": "Штатный запуск Windows с PID и кодами двух дочерних процессов показан на рисунке @рис:windows_process."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/windows-process.png",
+      "caption": "Создание и ожидание дочерних процессов в Windows",
+      "label": "windows_process",
+      "width_cm": 13.4
+    },
+    {
+      "type": "p",
+      "text": "В Windows оба дочерних процесса запущены до первого завершения. Родитель связал запуск и выход по PID 22384 и 18916. Процесс с планом 60 с завершился первым. Второй процесс завершился через 120,006 с от момента запуска."
+    },
+    {
+      "type": "p",
+      "text": "В Linux первый процесс завершился раньше второго. Порядок запуска и коды выхода показаны на рисунке @рис:linux_process."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/linux-process.png",
+      "caption": "Создание и ожидание дочерних процессов в Linux",
+      "label": "linux_process",
+      "width_cm": 13.4
+    },
+    {
+      "type": "p",
+      "text": "В таблице @табл:process приведены значения, измеренные родителем от вызова запуска до возврата ожидания. Они включают запуск дочерней программы и обнаружение её завершения."
+    },
+    {
+      "type": "table",
+      "label": "process",
+      "caption": "Длительность работы дочерних процессов",
+      "head": [
+        "ОС",
+        "PID",
+        "План, с",
+        "Замер, с",
+        "Код"
+      ],
+      "rows": [
+        [
+          "Windows",
+          "22384",
+          "60",
+          "60,036",
+          "0"
+        ],
+        [
+          "Windows",
+          "18916",
+          "120",
+          "120,006",
+          "0"
+        ],
+        [
+          "Linux (WSL 2)",
+          "463",
+          "60",
+          "60,002",
+          "0"
+        ],
+        [
+          "Linux (WSL 2)",
+          "464",
+          "120",
+          "120,002",
+          "0"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Все четыре дочерних процесса завершились с кодом 0. Наибольшее отклонение от заданного времени составило 36 мс; замер включает запуск и ожидание процесса."
+    },
+    {
+      "type": "h2",
+      "text": "Выводы по разделу"
+    },
+    {
+      "type": "p",
+      "text": "Родитель дожидается каждого дочернего процесса и проверяет его код завершения. Поскольку второй запуск происходит до первого завершения, два интервала перекрываются. Самостоятельный запуск показывает полный запрошенный ряд; при работе дочерних процессов вывод ограничен пятью примерами и итоговым счётчиком."
+    },
+    {
+      "type": "h1",
+      "text": "Измерение фактической задержки Sleep"
+    },
+    {
+      "type": "h2",
+      "text": "Методика измерения"
+    },
+    {
+      "type": "p",
+      "text": "В Lab-07tt QPC считывается непосредственно до и после Sleep. Разность отсчётов делится на частоту QPC и переводится в миллисекунды. Выполнены по 1000 вызовов для каждой из пяти длительностей в каждом режиме. Обычная серия проведена до вызова timeBeginPeriod(1), вторая после запроса периода 1 мс. После завершения второй серии выполнен timeEndPeriod(1). Исходный текст приведён в листинге @лист:code_windows_tt."
+    },
+    {
+      "type": "p",
+      "text": "Минимум и максимум определяются по границам отсортированного массива, среднее – по его сумме, медиана для чётного числа измерений – полусумма двух центральных значений. Сводка программы показана на рисунке @рис:windows_sleep."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/windows-sleep.png",
+      "caption": "Статистика 10 000 измерений Sleep",
+      "label": "windows_sleep",
+      "width_cm": 14.5
+    },
+    {
+      "type": "p",
+      "text": "Длительность выражена в миллисекундах. Сводка независимо пересчитана по 10 000 значениям из CSV."
+    },
+    {
+      "type": "h2",
+      "text": "Сравнение двух режимов"
+    },
+    {
+      "type": "p",
+      "text": "Статистика обычного режима представлена в таблице @табл:sleep_normal. Этот режим характеризует стенд без собственного запроса периода 1 мс в измерительном процессе."
+    },
+    {
+      "type": "table",
+      "label": "sleep_normal",
+      "caption": "Задержки Sleep в обычном режиме, мс",
+      "head": [
+        "Sleep",
+        "Мин.",
+        "Макс.",
+        "Среднее",
+        "Медиана"
+      ],
+      "rows": [
+        [
+          "1",
+          "8,125",
+          "21,076",
+          "15,653",
+          "15,598"
+        ],
+        [
+          "5",
+          "14,524",
+          "16,904",
+          "15,686",
+          "15,629"
+        ],
+        [
+          "10",
+          "14,420",
+          "18,048",
+          "15,691",
+          "15,630"
+        ],
+        [
+          "15",
+          "15,024",
+          "37,437",
+          "16,080",
+          "15,644"
+        ],
+        [
+          "20",
+          "30,052",
+          "33,216",
+          "31,353",
+          "31,314"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Результаты после timeBeginPeriod(1) представлены в таблице @табл:sleep_period."
+    },
+    {
+      "type": "table",
+      "label": "sleep_period",
+      "caption": "Задержки Sleep при запросе периода 1 мс, мс",
+      "head": [
+        "Sleep",
+        "Мин.",
+        "Макс.",
+        "Среднее",
+        "Медиана"
+      ],
+      "rows": [
+        [
+          "1",
+          "1,010",
+          "2,730",
+          "1,754",
+          "1,570"
+        ],
+        [
+          "5",
+          "5,008",
+          "6,719",
+          "5,631",
+          "5,539"
+        ],
+        [
+          "10",
+          "10,010",
+          "11,568",
+          "10,502",
+          "10,518"
+        ],
+        [
+          "15",
+          "15,010",
+          "16,559",
+          "15,549",
+          "15,532"
+        ],
+        [
+          "20",
+          "20,012",
+          "25,524",
+          "20,597",
+          "20,574"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Для Sleep(1) медиана изменилась с 15,598 до 1,570 мс, для Sleep(20) – с 31,314 до 20,574 мс. Разброс сохраняется, поскольку момент продолжения потока зависит также от планировщика."
+    },
+    {
+      "type": "h2",
+      "text": "Выводы по разделу"
+    },
+    {
+      "type": "p",
+      "text": "На данном стенде запрос периода 1 мс уменьшил медиану для каждой заданной длительности. Измеренные значения характеризуют условия конкретного запуска; увеличение разрешения таймера не гарантирует точное пробуждение в заданный момент."
+    },
+    {
+      "type": "h1",
+      "text": "Сравнение источников времени Windows"
+    },
+    {
+      "type": "h2",
+      "text": "Измерение шага и стоимости чтения"
+    },
+    {
+      "type": "p",
+      "text": "Испытаны GetTickCount64, QueryPerformanceCounter, GetSystemTimeAsFileTime, GetSystemTimePreciseAsFileTime, timeGetTime и __rdtsc. Для каждого источника из соседних чтений выбирается минимальная положительная разность. Серия длится до 200 изменений, но не более 5 с, и считается достаточной при 100 изменениях или более. Обратные изменения регистрируются отдельно; timeGetTime обрабатывается вычитанием по модулю 2 в степени 32. Исходный текст приведён в листинге @лист:code_windows_clocks."
+    },
+    {
+      "type": "p",
+      "text": "В каждой из 11 пар измерялись два цикла по 2 000 000 вызовов: чтение часов и контрольная функция, возвращающая ноль. Порядок циклов менялся после каждой пары. Из времени чтения вычтено время контрольного цикла; разность переведена в наносекунды на один вызов. Сводка показана на рисунке @рис:windows_clocks. Все 66 пар отсчётов QPC сохранены в clocks-raw.csv."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/windows-clocks.png",
+      "caption": "Шаг и оценка стоимости чтения шести источников",
+      "label": "windows_clocks",
+      "width_cm": 15.0
+    },
+    {
+      "type": "p",
+      "text": "У всех источников зарегистрировано по 200 изменений. Для GetTickCount64 выборка заняла 3114 мс. Обратных скачков не наблюдалось; системное время специально не переводилось."
+    },
+    {
+      "type": "h2",
+      "text": "Сопоставление результатов"
+    },
+    {
+      "type": "p",
+      "text": "В таблице @табл:clocks приведены минимальный наблюдаемый шаг, медиана и диапазон 11 парных оценок в наносекундах на вызов. Обычный UTC получен через GetSystemTimeAsFileTime, точный UTC – через GetSystemTimePreciseAsFileTime. QPC обозначает QueryPerformanceCounter."
+    },
+    {
+      "type": "table",
+      "label": "clocks",
+      "caption": "Наблюдаемый шаг и затраты на чтение часов",
+      "head": [
+        "Источник",
+        "Шаг",
+        "Медиана",
+        "Мин. – макс.",
+        "Назначение"
+      ],
+      "rows": [
+        [
+          "GetTickCount64",
+          "15,000 мс",
+          "0,297",
+          "−0,045…0,532",
+          "Грубый интервал"
+        ],
+        [
+          "QPC",
+          "100,000 нс",
+          "16,188",
+          "15,058…17,508",
+          "Интервал"
+        ],
+        [
+          "Обычный UTC",
+          "316,300 мкс",
+          "1,007",
+          "0,458…1,707",
+          "Календарь UTC"
+        ],
+        [
+          "Точный UTC",
+          "100,000 нс",
+          "18,177",
+          "17,577…20,112",
+          "Календарь UTC"
+        ],
+        [
+          "timeGetTime",
+          "1,000 мс",
+          "4,215",
+          "3,178…5,845",
+          "Грубый интервал"
+        ],
+        [
+          "__rdtsc",
+          "1 такт TSC",
+          "5,821",
+          "5,132…6,809",
+          "Счётчик TSC"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Для GetTickCount64 медиана разности равна 0,297 нс, а наблюдаемый диапазон −0,045…0,532 нс пересекает ноль. После вычитания контрольного цикла положительная добавочная стоимость на стенде надёжно не отделяется от шума измерений. Для сравнения: медиана времени цикла чтения вместе с его накладными расходами в пересчёте на вызов составила 1,372 нс. Шаг __rdtsc оставлен в отсчётах TSC: его частота отдельно не калибровалась."
+    },
+    {
+      "type": "h2",
+      "text": "Выводы по разделу"
+    },
+    {
+      "type": "p",
+      "text": "Для измерения длительности на Windows рекомендуется QPC. GetTickCount64 и timeGetTime применимы для грубых интервалов с отдельным учётом переполнения timeGetTime. Для привязки к календарю нужны источники UTC; при запросе более детальной метки используется GetSystemTimePreciseAsFileTime. Результаты замеров зависят от аппаратуры и условий исполнения."
+    },
+    {
+      "type": "element",
+      "text": "Заключение"
+    },
+    {
+      "type": "p",
+      "text": "Получены и проверены локальные отметки времени, накопленные значения двух счётчиков и результаты штатного завершения дочерних процессов в Windows и Linux. По измерениям Sleep построены таблицы для двух режимов. Для шести источников Windows оценены наблюдаемый шаг и накладные расходы чтения; рабочие интервалы отделены от календарных отметок."
+    },
+    {
+      "type": "p",
+      "text": "Цель работы достигнута. Сравнение ограничено проведёнными сериями на одном стенде; по нему нельзя утверждать, что показатели воспроизведутся с той же точностью при другой конфигурации и нагрузке."
+    }
+  ],
+  "listings": [
+    {
+      "title": "Lab-07a.c (Windows)",
+      "label": "code_windows_a",
+      "code": "#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n\nstatic LONGLONG ticks(FILETIME value)\n{\n    ULARGE_INTEGER encoded;\n    encoded.LowPart = value.dwLowDateTime;\n    encoded.HighPart = value.dwHighDateTime;\n    return (LONGLONG)encoded.QuadPart;\n}\n\nint main(void)\n{\n    SYSTEMTIME utc, local;\n    FILETIME utc_value, local_value;\n    WCHAR line[64];\n    CHAR utf8[96];\n    DWORD written, mode;\n\n    GetSystemTime(&utc);\n    if (!SystemTimeToTzSpecificLocalTimeEx(NULL, &utc, &local) ||\n        !SystemTimeToFileTime(&utc, &utc_value) ||\n        !SystemTimeToFileTime(&local, &local_value)) {\n        return 1;\n    }\n\n    LONGLONG offset = (ticks(local_value) - ticks(utc_value)) / 600000000LL;\n    UINT magnitude = (UINT)(offset < 0 ? -offset : offset);\n    DWORD length = (DWORD)wsprintfW(line, L\"%04u\\u2013%02u\\u2013%02u\\u2013T\\u2013%02u:%02u:%02u%c%02u:%02u\\r\\n\",\n        (UINT)local.wYear, (UINT)local.wMonth, (UINT)local.wDay,\n        (UINT)local.wHour, (UINT)local.wMinute, (UINT)local.wSecond,\n        offset < 0 ? '-' : '+', magnitude / 60, magnitude % 60);\n    HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);\n    if (GetConsoleMode(output, &mode)) {\n        return WriteConsoleW(output, line, length, &written, NULL) && written == length ? 0 : 1;\n    }\n    int bytes = WideCharToMultiByte(CP_UTF8, 0, line, (int)length, utf8, sizeof utf8, NULL, NULL);\n    return bytes > 0 && WriteFile(output, utf8, (DWORD)bytes, &written, NULL) &&\n        written == (DWORD)bytes ? 0 : 1;\n}"
+    },
+    {
+      "title": "Lab-07a.c (Linux)",
+      "label": "code_linux_a",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <time.h>\n\nstatic long long civil_seconds(const struct tm *value)\n{\n    long long year = (long long)value->tm_year + 1899;\n    long long days = 365 * year + year / 4 - year / 100 + year / 400 + value->tm_yday;\n    return days * 86400 + value->tm_hour * 3600 + value->tm_min * 60 + value->tm_sec;\n}\n\nint main(void)\n{\n    time_t now = time(NULL);\n    struct tm utc, local;\n    if (now == (time_t)-1 || !gmtime_r(&now, &utc) || !localtime_r(&now, &local)) {\n        return 1;\n    }\n\n    long long offset = (civil_seconds(&local) - civil_seconds(&utc)) / 60;\n    int magnitude = (int)(offset < 0 ? -offset : offset);\n    if (printf(u8\"%04d\\u2013%02d\\u2013%02d\\u2013T\\u2013%02d:%02d:%02d%c%02d:%02d\\n\",\n        local.tm_year + 1900, local.tm_mon + 1, local.tm_mday,\n        local.tm_hour, local.tm_min, local.tm_sec,\n        offset < 0 ? '-' : '+', magnitude / 60, magnitude % 60) < 0) {\n        return 1;\n    }\n    return fflush(stdout) == EOF;\n}"
+    },
+    {
+      "title": "Lab-07b.c (Windows)",
+      "label": "code_windows_b",
+      "code": "#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <stdio.h>\n\nint main(void)\n{\n    LARGE_INTEGER start, frequency, now;\n    if (!QueryPerformanceFrequency(&frequency) || !QueryPerformanceCounter(&start)) {\n        fputs(\"Could not read the performance counter\\n\", stderr);\n        return 1;\n    }\n\n    volatile unsigned long long iterations = 0;\n    int checkpoint = 5;\n    for (;;) {\n        ++iterations;\n        if ((iterations & 4095ULL) != 0) {\n            continue;\n        }\n        if (!QueryPerformanceCounter(&now)) {\n            fputs(\"Could not read the performance counter\\n\", stderr);\n            return 1;\n        }\n        if (now.QuadPart - start.QuadPart < checkpoint * frequency.QuadPart) {\n            continue;\n        }\n        if (printf(\"wall=%ds iterations=%llu\\n\", checkpoint, iterations) < 0 || fflush(stdout) == EOF) {\n            return 1;\n        }\n        if (checkpoint == 15) {\n            return 0;\n        }\n        checkpoint += 5;\n    }\n}"
+    },
+    {
+      "title": "Lab-07b.c (Linux)",
+      "label": "code_linux_b",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <time.h>\n\nstatic long long elapsed_ns(struct timespec start, struct timespec end)\n{\n    return ((long long)end.tv_sec - start.tv_sec) * 1000000000LL + end.tv_nsec - start.tv_nsec;\n}\n\nint main(void)\n{\n    struct timespec wall_start, cpu_start, now;\n    if (clock_gettime(CLOCK_MONOTONIC, &wall_start) ||\n        clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &cpu_start)) {\n        perror(\"clock_gettime\");\n        return 1;\n    }\n\n    volatile unsigned long long iterations = 0;\n    int checkpoint = 5;\n    for (;;) {\n        ++iterations;\n        if ((iterations & 4095ULL) != 0) {\n            continue;\n        }\n        if (clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &now)) {\n            perror(\"clock_gettime\");\n            return 1;\n        }\n        if (elapsed_ns(cpu_start, now) < checkpoint * 1000000000LL) {\n            continue;\n        }\n        if (printf(\"cpu=%ds iterations=%llu\\n\", checkpoint, iterations) < 0 || fflush(stdout) == EOF) {\n            return 1;\n        }\n        if (checkpoint == 15) {\n            break;\n        }\n        checkpoint += 5;\n    }\n\n    if (clock_gettime(CLOCK_MONOTONIC, &now)) {\n        perror(\"clock_gettime\");\n        return 1;\n    }\n    if (printf(\"wall=%.3fs\\n\", (double)elapsed_ns(wall_start, now) / 1000000000.0) < 0) {\n        return 1;\n    }\n    return fflush(stdout) == EOF;\n}"
+    },
+    {
+      "title": "Lab-07c.c (Windows)",
+      "label": "code_windows_c",
+      "code": "#include <windows.h>\n#include <inttypes.h>\n#include <stdio.h>\n\nint main(void)\n{\n    HANDLE timer = CreateWaitableTimerW(NULL, FALSE, NULL);\n    if (!timer) { fprintf(stderr, \"CreateWaitableTimer: %lu\\n\", GetLastError()); return 1; }\n    LARGE_INTEGER due;\n    due.QuadPart = -30000000LL;\n    int ok = SetWaitableTimer(timer, &due, 3000, NULL, NULL, FALSE) != 0;\n    if (!ok) fprintf(stderr, \"SetWaitableTimer: %lu\\n\", GetLastError());\n    volatile uint64_t iterations = 0;\n    for (unsigned second = 3; ok && second <= 15;) {\n        for (unsigned i = 0; i < 4096; ++i) ++iterations;\n        DWORD wait = WaitForSingleObject(timer, 0);\n        if (wait == WAIT_TIMEOUT) continue;\n        if (wait != WAIT_OBJECT_0) {\n            fprintf(stderr, \"WaitForSingleObject: %lu\\n\", GetLastError());\n            ok = 0;\n            break;\n        }\n        printf(\"wall=%us iterations=%\" PRIu64 \"\\n\", second, iterations);\n        ok = fflush(stdout) == 0;\n        second += 3;\n    }\n    if (!CancelWaitableTimer(timer)) ok = 0;\n    CloseHandle(timer);\n    return ok ? 0 : 1;\n}"
+    },
+    {
+      "title": "Lab-07c.c (Linux)",
+      "label": "code_linux_c",
+      "code": "#define _GNU_SOURCE\n#include <errno.h>\n#include <inttypes.h>\n#include <stdio.h>\n#include <sys/timerfd.h>\n#include <unistd.h>\n\nint main(void)\n{\n    int fd = timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);\n    if (fd < 0) { perror(\"timerfd_create\"); return 1; }\n    const struct itimerspec schedule = {{3, 0}, {3, 0}};\n    if (timerfd_settime(fd, 0, &schedule, NULL) < 0) {\n        perror(\"timerfd_settime\"); close(fd); return 1;\n    }\n    volatile uint64_t iterations = 0;\n    unsigned ticks = 0;\n    int ok = 1;\n    while (ticks < 5 && ok) {\n        for (unsigned i = 0; i < 4096; ++i) ++iterations;\n        uint64_t expirations;\n        ssize_t n = read(fd, &expirations, sizeof(expirations));\n        if (n < 0 && (errno == EAGAIN || errno == EINTR)) continue;\n        if (n != (ssize_t)sizeof(expirations)) {\n            fputs(\"timerfd: could not read expirations\\n\", stderr);\n            ok = 0;\n            break;\n        }\n        unsigned room = 5 - ticks;\n        ticks += expirations >= room ? room : (unsigned)expirations;\n        if (expirations > 1) fprintf(stderr, \"timerfd: %\" PRIu64 \" expirations coalesced\\n\", expirations);\n        printf(\"wall=%us iterations=%\" PRIu64 \"\\n\", ticks * 3, iterations);\n        ok = fflush(stdout) == 0;\n    }\n    close(fd);\n    return ok ? 0 : 1;\n}"
+    },
+    {
+      "title": "Lab-07x.c (Windows)",
+      "label": "code_windows_x",
+      "code": "#include <windows.h>\n#include <errno.h>\n#include <inttypes.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstatic int is_prime(uint64_t n)\n{\n    if (n % 2 == 0) return n == 2;\n    for (uint64_t d = 3; d <= n / d; d += 2) if (n % d == 0) return 0;\n    return n >= 2;\n}\n\nint main(int argc, char **argv)\n{\n    uint64_t limit = 10;\n    int timed = 0;\n    if (argc != 1) {\n        if (argc != 3 || (strcmp(argv[1], \"--count\") && strcmp(argv[1], \"--seconds\"))) {\n            fputs(\"usage: Lab-07x [--count N | --seconds N]\\n\", stderr);\n            return 2;\n        }\n        timed = strcmp(argv[1], \"--seconds\") == 0;\n        char *end;\n        errno = 0;\n        limit = (uint64_t)strtoull(argv[2], &end, 10);\n        if (*argv[2] < '0' || *argv[2] > '9' || *end || errno == ERANGE || limit == 0 ||\n            limit > (timed ? 86400 : 1000000)) return 2;\n    }\n    const uint64_t shown = timed ? 5 : limit;\n    const DWORD pid = GetCurrentProcessId();\n    if (timed) { printf(\"pid=%lu: first %\" PRIu64 \" primes\\n\", pid, shown); fflush(stdout); }\n    LARGE_INTEGER start, now, freq;\n    if (!QueryPerformanceFrequency(&freq) || freq.QuadPart <= 0 || !QueryPerformanceCounter(&start)) return 1;\n    uint64_t found = 0;\n    for (uint64_t n = 2; timed || found < limit; ++n) {\n        if (is_prime(n)) {\n            ++found;\n            if (found <= shown) printf(\"prime[%\" PRIu64 \"]=%\" PRIu64 \"\\n\", found, n);\n            if (timed && found == shown) fflush(stdout);\n        }\n        if (timed && (n & 1023) == 0) {\n            if (!QueryPerformanceCounter(&now)) return 1;\n            if ((double)(now.QuadPart - start.QuadPart) / (double)freq.QuadPart >= (double)limit) break;\n        }\n    }\n    if (!QueryPerformanceCounter(&now)) return 1;\n    printf(\"elapsed=%.6f seconds primes=%\" PRIu64 \" pid=%lu displayed=%\" PRIu64 \"\\n\",\n           (double)(now.QuadPart - start.QuadPart) / (double)freq.QuadPart, found, pid, found < shown ? found : shown);\n    return fflush(stdout) == 0 && !ferror(stdout) ? 0 : 1;\n}"
+    },
+    {
+      "title": "Lab-07x.c (Linux)",
+      "label": "code_linux_x",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <errno.h>\n#include <inttypes.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n#include <unistd.h>\n\nstatic int is_prime(uint64_t n)\n{\n    if (n % 2 == 0) return n == 2;\n    for (uint64_t d = 3; d <= n / d; d += 2) if (n % d == 0) return 0;\n    return n >= 2;\n}\n\nstatic double elapsed(struct timespec start, struct timespec end)\n{\n    return (double)(end.tv_sec - start.tv_sec) + (double)(end.tv_nsec - start.tv_nsec) / 1e9;\n}\n\nint main(int argc, char **argv)\n{\n    uint64_t limit = 10;\n    int timed = 0;\n    if (argc != 1) {\n        if (argc != 3 || (strcmp(argv[1], \"--count\") && strcmp(argv[1], \"--seconds\"))) {\n            fputs(\"usage: Lab-07x [--count N | --seconds N]\\n\", stderr);\n            return 2;\n        }\n        timed = strcmp(argv[1], \"--seconds\") == 0;\n        char *end;\n        errno = 0;\n        limit = (uint64_t)strtoull(argv[2], &end, 10);\n        if (*argv[2] < '0' || *argv[2] > '9' || *end || errno == ERANGE || limit == 0 ||\n            limit > (timed ? 86400 : 1000000)) return 2;\n    }\n    const uint64_t shown = timed ? 5 : limit;\n    if (timed) { printf(\"pid=%ld: first %\" PRIu64 \" primes\\n\", (long)getpid(), shown); fflush(stdout); }\n    struct timespec start, now;\n    if (clock_gettime(CLOCK_MONOTONIC, &start) != 0) { perror(\"clock_gettime\"); return 1; }\n    uint64_t found = 0;\n    for (uint64_t n = 2; timed || found < limit; ++n) {\n        if (is_prime(n)) {\n            ++found;\n            if (found <= shown) printf(\"prime[%\" PRIu64 \"]=%\" PRIu64 \"\\n\", found, n);\n            if (timed && found == shown) fflush(stdout);\n        }\n        if (timed && (n & 1023) == 0) {\n            if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) { perror(\"clock_gettime\"); return 1; }\n            if (elapsed(start, now) >= (double)limit) break;\n        }\n    }\n    if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) { perror(\"clock_gettime\"); return 1; }\n    printf(\"elapsed=%.6f seconds primes=%\" PRIu64 \" pid=%ld displayed=%\" PRIu64 \"\\n\",\n           elapsed(start, now), found, (long)getpid(), found < shown ? found : shown);\n    return fflush(stdout) == 0 && !ferror(stdout) ? 0 : 1;\n}"
+    },
+    {
+      "title": "Lab-07d.c (Windows)",
+      "label": "code_windows_d",
+      "code": "#include <windows.h>\n#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <wchar.h>\n\nstruct child { HANDLE process; DWORD pid; unsigned long seconds; LARGE_INTEGER start; };\n\nstatic int start_child(struct child *c, const wchar_t *path)\n{\n    wchar_t cmd[32768];\n    if (swprintf_s(cmd, _countof(cmd), L\"\\\"%ls\\\" --seconds %lu\", path, c->seconds) < 0) return 0;\n    STARTUPINFOW si = {0};\n    PROCESS_INFORMATION pi = {0};\n    si.cb = sizeof(si);\n    si.dwFlags = STARTF_USESTDHANDLES;\n    const DWORD ids[] = {STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE};\n    HANDLE streams[3] = {NULL, NULL, NULL};\n    int ok = 1;\n    HANDLE self = GetCurrentProcess();\n    for (size_t i = 0; i < _countof(ids); ++i) {\n        HANDLE h = GetStdHandle(ids[i]);\n        if (!DuplicateHandle(self, h, self, &streams[i], 0, TRUE, DUPLICATE_SAME_ACCESS)) {\n            ok = 0;\n            break;\n        }\n    }\n    si.hStdInput = streams[0];\n    si.hStdOutput = streams[1];\n    si.hStdError = streams[2];\n    if (ok) ok = QueryPerformanceCounter(&c->start) &&\n                 CreateProcessW(path, cmd, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi);\n    if (!ok) fprintf(stderr, \"Could not start Lab-07x: %lu\\n\", GetLastError());\n    for (size_t i = 0; i < _countof(streams); ++i) if (streams[i] != NULL) CloseHandle(streams[i]);\n    if (!ok) return 0;\n    c->process = pi.hProcess;\n    c->pid = pi.dwProcessId;\n    CloseHandle(pi.hThread);\n    printf(\"started pid=%lu requested=%lus\\n\", c->pid, c->seconds);\n    fflush(stdout);\n    return 1;\n}\n\nstatic int reap(struct child children[2], DWORD count, LONGLONG frequency)\n{\n    HANDLE pending[2] = {children[0].process, children[1].process};\n    int ok = 1;\n    while (count > 0) {\n        DWORD index = WaitForMultipleObjects(count, pending, FALSE, INFINITE);\n        if (index >= count) {\n            fprintf(stderr, \"WaitForMultipleObjects: %lu\\n\", GetLastError());\n            for (DWORD i = 0; i < count; ++i) CloseHandle(pending[i]);\n            return 0;\n        }\n        HANDLE done = pending[index];\n        pending[index] = pending[--count];\n        struct child *c = &children[children[0].process == done ? 0 : 1];\n        LARGE_INTEGER end;\n        DWORD code;\n        if (!GetExitCodeProcess(done, &code) || !QueryPerformanceCounter(&end)) {\n            ok = 0;\n        } else {\n            double elapsed = (double)(end.QuadPart - c->start.QuadPart) / (double)frequency;\n            printf(\"finished pid=%lu requested=%lus elapsed=%.3f exit=%lu\\n\", c->pid, c->seconds, elapsed, code);\n            fflush(stdout);\n            if (code != 0) ok = 0;\n        }\n        CloseHandle(done);\n    }\n    return ok;\n}\n\nint wmain(int argc, wchar_t **argv)\n{\n    struct child children[2] = {0};\n    children[0].seconds = 60;\n    children[1].seconds = 120;\n    if (argc != 1 && argc != 3) { fputs(\"usage: Lab-07d [seconds1 seconds2]\\n\", stderr); return 2; }\n    for (int i = 1; i < argc; ++i) {\n        wchar_t *end;\n        errno = 0;\n        unsigned long n = wcstoul(argv[i], &end, 10);\n        if (*argv[i] < L'0' || *argv[i] > L'9' || *end || errno == ERANGE || n == 0 || n > 86400) return 2;\n        children[i - 1].seconds = n;\n    }\n    LARGE_INTEGER frequency;\n    if (!QueryPerformanceFrequency(&frequency) || frequency.QuadPart <= 0) return 1;\n    wchar_t path[32768];\n    DWORD n = GetModuleFileNameW(NULL, path, (DWORD)_countof(path));\n    if (!n || n >= (DWORD)_countof(path)) return 1;\n    wchar_t *slash = wcsrchr(path, L'\\\\');\n    if (!slash || wcscpy_s(slash + 1, _countof(path) - (size_t)(slash + 1 - path), L\"Lab-07x.exe\") != 0) return 1;\n    DWORD count = 0;\n    while (count < 2 && start_child(&children[count], path)) ++count;\n    return reap(children, count, frequency.QuadPart) && count == 2 ? 0 : 1;\n}"
+    },
+    {
+      "title": "Lab-07d.c (Linux)",
+      "label": "code_linux_d",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <errno.h>\n#include <limits.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <sys/wait.h>\n#include <time.h>\n#include <unistd.h>\n\nstruct child { pid_t pid; unsigned long seconds; struct timespec start; };\n\nstatic int start_child(struct child *c, const char *path)\n{\n    char seconds[32];\n    snprintf(seconds, sizeof(seconds), \"%lu\", c->seconds);\n    if (clock_gettime(CLOCK_MONOTONIC, &c->start) != 0) { perror(\"clock_gettime\"); return 0; }\n    pid_t pid = fork();\n    if (pid < 0) { perror(\"fork\"); return 0; }\n    if (pid == 0) {\n        execl(path, path, \"--seconds\", seconds, (char *)NULL);\n        perror(\"exec Lab-07x\");\n        _exit(127);\n    }\n    c->pid = pid;\n    printf(\"started pid=%ld requested=%lus\\n\", (long)pid, c->seconds);\n    fflush(stdout);\n    return 1;\n}\n\nstatic int reap(struct child children[2], int count)\n{\n    int ok = 1;\n    while (count-- > 0) {\n        int status;\n        pid_t pid;\n        do { pid = waitpid(-1, &status, 0); } while (pid < 0 && errno == EINTR);\n        if (pid < 0) { perror(\"waitpid\"); return 0; }\n        struct child *c = &children[children[0].pid == pid ? 0 : 1];\n        struct timespec end;\n        if (clock_gettime(CLOCK_MONOTONIC, &end) != 0) { perror(\"clock_gettime\"); ok = 0; continue; }\n        double elapsed = (double)(end.tv_sec - c->start.tv_sec) +\n                         (double)(end.tv_nsec - c->start.tv_nsec) / 1e9;\n        int code = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);\n        printf(\"finished pid=%ld requested=%lus elapsed=%.3f exit=%d\\n\", (long)pid, c->seconds, elapsed, code);\n        fflush(stdout);\n        if (code != 0) ok = 0;\n    }\n    return ok;\n}\n\nint main(int argc, char **argv)\n{\n    struct child children[2] = {{.seconds = 60}, {.seconds = 120}};\n    if (argc != 1 && argc != 3) { fputs(\"usage: Lab-07d [seconds1 seconds2]\\n\", stderr); return 2; }\n    for (int i = 1; i < argc; ++i) {\n        char *end;\n        errno = 0;\n        unsigned long value = strtoul(argv[i], &end, 10);\n        if (*argv[i] < '0' || *argv[i] > '9' || *end || errno == ERANGE || value == 0 || value > 86400) return 2;\n        children[i - 1].seconds = value;\n    }\n    char path[PATH_MAX];\n    const char name[] = \"Lab-07x\";\n    ssize_t n = readlink(\"/proc/self/exe\", path, sizeof(path) - 1);\n    if (n < 0) { perror(\"readlink\"); return 1; }\n    if ((size_t)n == sizeof(path) - 1) return 1;\n    path[n] = '\\0';\n    char *slash = strrchr(path, '/');\n    if (!slash || (size_t)(slash + 1 - path) + sizeof(name) > sizeof(path)) return 1;\n    memcpy(slash + 1, name, sizeof(name));\n    int count = 0;\n    while (count < 2 && start_child(&children[count], path)) ++count;\n    return reap(children, count) && count == 2 ? 0 : 1;\n}"
+    },
+    {
+      "title": "Lab-07tt.c (Windows)",
+      "label": "code_windows_tt",
+      "code": "#include <windows.h>\n#include <mmsystem.h>\n#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n#pragma comment(lib, \"winmm.lib\")\n\nstatic int compare(const void *a, const void *b)\n{\n    const double x = *(const double *)a, y = *(const double *)b;\n    return (x > y) - (x < y);\n}\n\nstatic int measure(unsigned long n, double *samples, FILE *raw, LONGLONG frequency)\n{\n    static const DWORD delays[] = {1, 5, 10, 15, 20};\n    printf(\"mode,delay_ms,count,min_ms,max_ms,mean_ms,median_ms\\n\");\n    for (int mode = 0; mode < 2; ++mode) {\n        if (mode && timeBeginPeriod(1) != TIMERR_NOERROR) return 1;\n        int ok = 1;\n        const char *name = mode ? \"period1\" : \"normal\";\n        for (size_t j = 0; j < sizeof(delays) / sizeof(*delays) && ok; ++j) {\n            double sum = 0.0;\n            for (unsigned long i = 0; i < n; ++i) {\n                LARGE_INTEGER start, end;\n                if (!QueryPerformanceCounter(&start)) { ok = 0; break; }\n                Sleep(delays[j]);\n                if (!QueryPerformanceCounter(&end)) { ok = 0; break; }\n                samples[i] = 1000.0 * (double)(end.QuadPart - start.QuadPart) / (double)frequency;\n                sum += samples[i];\n            }\n            if (!ok) break;\n            if (raw != NULL) {\n                for (unsigned long i = 0; i < n; ++i) {\n                    if (fprintf(raw, \"%s,%lu,%lu,%.9f\\n\", name, delays[j], i + 1, samples[i]) < 0) {\n                        ok = 0;\n                        break;\n                    }\n                }\n            }\n            if (!ok) break;\n            qsort(samples, n, sizeof(*samples), compare);\n            const double median = (n % 2) ? samples[n / 2] : (samples[n / 2 - 1] + samples[n / 2]) / 2.0;\n            printf(\"%s,%lu,%lu,%.6f,%.6f,%.6f,%.6f\\n\", name, delays[j], n,\n                   samples[0], samples[n - 1], sum / (double)n, median);\n            if (fflush(stdout) != 0) ok = 0;\n        }\n        if (mode && timeEndPeriod(1) != TIMERR_NOERROR) ok = 0;\n        if (!ok) return 1;\n    }\n    return 0;\n}\n\nint main(int argc, char **argv)\n{\n    unsigned long n = 1000;\n    const char *path = NULL;\n    for (int i = 1; i < argc; ++i) {\n        if (strcmp(argv[i], \"--count\") == 0 && i + 1 < argc) {\n            char *end;\n            const char *arg = argv[++i];\n            errno = 0;\n            n = strtoul(arg, &end, 10);\n            if (*arg < '0' || *arg > '9' || *end || errno == ERANGE || n < 2 || n > 1000000) return 2;\n        } else if (strcmp(argv[i], \"--raw\") == 0 && i + 1 < argc && path == NULL) {\n            path = argv[++i];\n        } else {\n            fputs(\"usage: Lab-07tt [--count N] [--raw FILE]\\n\", stderr);\n            return 2;\n        }\n    }\n    LARGE_INTEGER frequency;\n    if (!QueryPerformanceFrequency(&frequency) || frequency.QuadPart <= 0) return 1;\n    double *samples = malloc((size_t)n * sizeof(*samples));\n    if (samples == NULL) { perror(\"malloc\"); return 1; }\n    FILE *raw = NULL;\n    int result = 1;\n    if (path == NULL || fopen_s(&raw, path, \"w\") == 0) {\n        if (raw == NULL || fputs(\"mode,delay_ms,iteration,elapsed_ms\\n\", raw) >= 0)\n            result = measure(n, samples, raw, frequency.QuadPart);\n        if (raw != NULL && fclose(raw) != 0) result = 1;\n    } else {\n        perror(\"raw csv\");\n    }\n    free(samples);\n    if (result != 0) fputs(\"Lab-07tt: measurement or output failed\\n\", stderr);\n    return result;\n}"
+    },
+    {
+      "title": "Lab-07clocks.c (Windows)",
+      "label": "code_windows_clocks",
+      "code": "#include <windows.h>\n#include <mmsystem.h>\n#include <intrin.h>\n#include <stdio.h>\n#include <stdint.h>\n#include <string.h>\n\n#pragma comment(lib, \"winmm.lib\")\ntypedef uint64_t (*clock_fn)(void);\nstatic uint64_t c_tick(void){return GetTickCount64();}\nstatic uint64_t c_qpc(void){LARGE_INTEGER x; QueryPerformanceCounter(&x); return (uint64_t)x.QuadPart;}\nstatic uint64_t c_file(void){FILETIME t; GetSystemTimeAsFileTime(&t); return ((uint64_t)t.dwHighDateTime<<32)|t.dwLowDateTime;}\nstatic uint64_t c_precise(void){FILETIME t; GetSystemTimePreciseAsFileTime(&t); return ((uint64_t)t.dwHighDateTime<<32)|t.dwLowDateTime;}\nstatic uint64_t c_timeget(void){return (uint64_t)timeGetTime();}\nstatic uint64_t c_tsc(void){return (uint64_t)__rdtsc();}\nstatic int report_step(const char *name, clock_fn fn, LONGLONG hz,\n                       double ns_per_tick, int wrap32)\n{\n    LARGE_INTEGER start, end;\n    if (!QueryPerformanceCounter(&start)) return 0;\n    uint64_t prev = fn(), best = UINT64_MAX;\n    unsigned changes = 0, backsteps = 0;\n    for (unsigned i = 0; changes < 200; ++i) {\n        if ((i & 4095U) == 0) {\n            if (!QueryPerformanceCounter(&end)) return 0;\n            if (end.QuadPart - start.QuadPart >= 5 * hz) break;\n        }\n        uint64_t now = fn();\n        if (now == prev) continue;\n        if (now < prev && !wrap32) {\n            ++backsteps;\n        } else {\n            uint64_t d = wrap32 ? (uint32_t)(now - prev) : now - prev;\n            if (d && d < best) best = d;\n            ++changes;\n        }\n        prev = now;\n    }\n    if (!QueryPerformanceCounter(&end) || best == UINT64_MAX) return 0;\n    printf(\"step clock=%s raw=%llu changes=%u back=%u\", name, (unsigned long long)best, changes, backsteps);\n    if (ns_per_tick > 0) printf(\" min_ns=%.3f\", (double)best * ns_per_tick);\n    printf(\" ms=%.0f\\n\", 1000.0 * (double)(end.QuadPart - start.QuadPart) / (double)hz);\n    return changes >= 100;\n}\n\nstatic uint64_t empty(void) { return 0; }\nstatic LONGLONG batch(clock_fn volatile fn, unsigned n)\n{\n    volatile uint64_t sink = 0;\n    LARGE_INTEGER start, end;\n    if (!QueryPerformanceCounter(&start)) return -1;\n    for (unsigned i = 0; i < n; ++i) sink += fn();\n    if (!QueryPerformanceCounter(&end)) return -1;\n    (void)sink;\n    return end.QuadPart - start.QuadPart;\n}\n\nstatic int report_cost(const char *name, clock_fn fn, double qpc_freq, FILE *raw)\n{\n    const unsigned n = 2000000;\n    LONGLONG sorted[11];\n    for (unsigned i = 0; i < 11; ++i) {\n        LONGLONG first = batch((i % 2) ? fn : empty, n);\n        LONGLONG second = batch((i % 2) ? empty : fn, n);\n        if (first < 0 || second < 0) return 0;\n        LONGLONG clock = (i % 2) ? first : second;\n        LONGLONG control = (i % 2) ? second : first;\n        if (raw != NULL && fprintf(raw, \"%s,%u,%s,%u,%lld,%lld\\n\", name, i + 1,\n                                   (i % 2) ? \"clock\" : \"control\", n, clock, control) < 0) return 0;\n        LONGLONG net = clock - control;\n        unsigned j = i;\n        while (j > 0 && sorted[j - 1] > net) { sorted[j] = sorted[j - 1]; --j; }\n        sorted[j] = net;\n    }\n    double scale = 1e9 / qpc_freq / n;\n    printf(\"overhead clock=%s ns_per_call=%.3f range=%.3f..%.3f pairs=11\\n\",\n           name, (double)sorted[5] * scale, (double)sorted[0] * scale, (double)sorted[10] * scale);\n    return 1;\n}\nint main(int argc, char **argv)\n{\n    if (argc != 1 && (argc != 3 || strcmp(argv[1], \"--raw\") != 0)) {\n        fputs(\"usage: Lab-07clocks [--raw FILE]\\n\", stderr);\n        return 2;\n    }\n    LARGE_INTEGER f;\n    if (!QueryPerformanceFrequency(&f) || f.QuadPart <= 0) return 1;\n    const double hz = (double)f.QuadPart;\n    FILE *raw = NULL;\n    if (argc == 3 && fopen_s(&raw, argv[2], \"w\") != 0) { perror(\"raw csv\"); return 1; }\n    if (raw != NULL && fputs(\"clock,pair,first,calls,clock_ticks,control_ticks\\n\", raw) == EOF) {\n        fclose(raw);\n        return 1;\n    }\n    const struct { const char *name; clock_fn fn; double ns; int wrap; } clocks[] = {\n        {\"GetTickCount64\", c_tick, 1e6, 0}, {\"QPC\", c_qpc, 1e9 / hz, 0},\n        {\"GetSystemTimeAsFileTime\", c_file, 100, 0},\n        {\"GetSystemTimePreciseAsFileTime\", c_precise, 100, 0},\n        {\"timeGetTime\", c_timeget, 1e6, 1}, {\"RDTSC\", c_tsc, 0, 0}\n    };\n    printf(\"qpc_hz=%lld\\n\", f.QuadPart);\n    int ok = 1;\n    for (size_t i = 0; i < _countof(clocks); ++i) {\n        if (!report_step(clocks[i].name, clocks[i].fn, f.QuadPart, clocks[i].ns, clocks[i].wrap)) ok = 0;\n    }\n    for (size_t i = 0; ok && i < _countof(clocks); ++i) {\n        ok = report_cost(clocks[i].name, clocks[i].fn, hz, raw);\n    }\n    if (raw != NULL && fclose(raw) != 0) ok = 0;\n    if (!ok) fputs(\"Incomplete clock measurement\\n\", stderr);\n    return ok && fflush(stdout) == 0 ? 0 : 1;\n}"
+    }
+  ],
+  "appendix_title": "Исходные тексты программ"
+}

@@ -1,0 +1,13 @@
+qpc_hz=10000000
+step clock=GetTickCount64 raw=15 changes=200 back=0 min_ns=15000000.000 ms=3114
+step clock=QPC raw=1 changes=200 back=0 min_ns=100.000 ms=0
+step clock=GetSystemTimeAsFileTime raw=3163 changes=200 back=0 min_ns=316300.000 ms=211
+step clock=GetSystemTimePreciseAsFileTime raw=1 changes=200 back=0 min_ns=100.000 ms=0
+step clock=timeGetTime raw=1 changes=200 back=0 min_ns=1000000.000 ms=226
+step clock=RDTSC raw=1 changes=200 back=0 ms=0
+overhead clock=GetTickCount64 ns_per_call=0.297 range=-0.045..0.532 pairs=11
+overhead clock=QPC ns_per_call=16.188 range=15.058..17.508 pairs=11
+overhead clock=GetSystemTimeAsFileTime ns_per_call=1.007 range=0.458..1.707 pairs=11
+overhead clock=GetSystemTimePreciseAsFileTime ns_per_call=18.177 range=17.577..20.112 pairs=11
+overhead clock=timeGetTime ns_per_call=4.215 range=3.178..5.845 pairs=11
+overhead clock=RDTSC ns_per_call=5.821 range=5.132..6.809 pairs=11

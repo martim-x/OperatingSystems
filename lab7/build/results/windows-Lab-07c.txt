@@ -1,0 +1,5 @@
+wall=3s iterations=9368502272
+wall=6s iterations=18068516864
+wall=9s iterations=27677892608
+wall=12s iterations=37089845248
+wall=15s iterations=46454169600

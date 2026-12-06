@@ -1,0 +1,4 @@
+cpu=5s iterations=12802932736
+cpu=10s iterations=26614259712
+cpu=15s iterations=40325230592
+wall=15.000s
