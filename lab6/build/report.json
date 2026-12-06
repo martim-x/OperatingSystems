@@ -9,12 +9,12 @@
     "title": "Лабораторная работа № 6. Синхронизация",
     "subject": "Операционные системы",
     "author": "Марушко Тимофей",
-    "last_modified_by": "Марушко Тимофей",
     "language": "ru-BY",
-    "created": "2026-11-11T15:12:37+03:00",
-    "modified": "2026-11-15T21:04:19+03:00",
-    "revision": 39,
-    "editing_minutes": 126
+    "created": "2026-11-26",
+    "revision": 42,
+    "modified": "2026-11-29",
+    "editing_minutes": 126,
+    "last_modified_by": "Марушко Тимофей"
   },
   "blocks": [
     {
@@ -23,7 +23,20 @@
     },
     {
       "type": "p",
-      "text": "Цель работы – получить практические навыки синхронизации процессов и потоков в Windows и Linux. Для этого исследованы примитивы взаимного исключения, ожидание событий, ограниченный буфер, параллельное сложение матриц и алгоритмы работы с ресурсами."
+      "text": "Цель работы – получить практические навыки синхронизации процессов и потоков в Windows и Linux."
+    },
+    {
+      "type": "p",
+      "text": "Для достижения цели поставлены следующие задачи:"
+    },
+    {
+      "type": "enum",
+      "items": [
+        "реализовать взаимное исключение потоков и процессов в Windows с помощью критической секции, мьютекса и семафора, а также запуск дочерних процессов по событию;",
+        "реализовать взаимное исключение потоков и процессов в Linux с помощью мьютекса и межпроцессного семафора;",
+        "реализовать задачу производителя и потребителя с ограниченным буфером и проверить параллельное сложение матриц с барьерами и атомарными операциями в обеих ОС;",
+        "решить на бумаге две задачи: обнаружить взаимоблокировку и построить ресурсный граф, затем проверить, существует ли безопасное значение параметра x."
+      ]
     },
     {
       "type": "p",
@@ -537,70 +550,26 @@
     },
     {
       "type": "h1",
-      "text": "Взаимоблокировка и алгоритм Банкира"
+      "text": "Взаимоблокировка и безопасность ресурсов"
     },
     {
       "type": "h2",
-      "text": "Обнаружение взаимоблокировки"
+      "text": "Задача 1. Обнаружение взаимоблокировки"
     },
     {
       "type": "p",
-      "text": "Программа реализует проверку доступности запрошенных ресурсов и моделирует освобождение ресурсов процессов. Исходный текст приведён в листинге @лист:dl."
-    },
-    {
-      "type": "p",
-      "text": "Пошаговый расчёт алгоритма обнаружения взаимоблокировки Консольный вывод показан на рисунке @рис:dl_run1."
+      "text": "Для решения сравнивали текущий запрос каждого процесса с вектором свободных ресурсов Work. После условного завершения процесса к Work добавляли ресурсы, которые он удерживал до проверки. Рукописные исходные данные и расчёт приведены на рисунке @рис:written_dl_steps."
     },
     {
       "type": "figure",
-      "file": "скрины/l6-dl-frame-01.png",
-      "label": "dl_run1",
-      "caption": "Пошаговый расчёт алгоритма обнаружения взаимоблокировки: кадр 1",
-      "width_cm": 16.0
-    },
-    {
-      "type": "table",
-      "caption": "Изменения рабочего вектора",
-      "head": [
-        "Этап",
-        "Рабочий вектор"
-      ],
-      "rows": [
-        [
-          "Начало",
-          "(0, 1, 0, 2, 1)"
-        ],
-        [
-          "После P2",
-          "(0, 2, 0, 3, 1)"
-        ],
-        [
-          "После P3",
-          "(0, 2, 0, 3, 2)"
-        ]
-      ]
-    },
-    {
-      "type": "p",
-      "text": "P2 и P3 могут завершиться. P1 удерживает RS3 и ждёт RS1; оба экземпляра RS1 удерживает P4, ожидающий RS3. Цикл ожидания выделен на рисунке @рис:resource_cycle. Полный ресурсный граф с остальными рёбрами задан файлом algorithms/task1.dot."
-    },
-    {
-      "type": "figure",
-      "file": "скрины/resource-cycle.png",
-      "label": "resource_cycle",
-      "caption": "Ресурсный граф: цикл ожидания P1 и P4",
-      "width_cm": 16.0
-    },
-    {
-      "type": "p",
-      "text": "Рукописный расчёт и полный ресурсный граф приведены на рисунках @рис:written_dl_steps и @рис:written_dl_graph."
-    },
-    {
-      "type": "figure",
-      "file": "скрины/IMG_8182.jpg",
+      "file": "скрины/IMG_8220.png",
       "caption": "Задача 1: рукописные матрицы и шаги обнаружения взаимоблокировки",
       "label": "written_dl_steps",
       "width_cm": 13
+    },
+    {
+      "type": "p",
+      "text": "Процесс P2 освобождает вектор (0, 1, 0, 1, 0), поэтому Work меняется с (0, 1, 0, 2, 1) на (0, 2, 0, 3, 1). После P3 получается (0, 2, 0, 3, 2). P1 ждёт RS1, удерживаемый P4, а P4 ждёт RS3, удерживаемый P1. Полный рукописный граф приведён на рисунке @рис:written_dl_graph."
     },
     {
       "type": "figure",
@@ -611,30 +580,15 @@
     },
     {
       "type": "p",
-      "text": "Взаимоблокировка не снимается после освобождения ресурсов P2 и P3."
+      "text": "Взаимоблокировка сохраняется после завершения P2 и P3. В неё входят P1 и P4."
     },
     {
       "type": "h2",
-      "text": "Проверка безопасности и выдача ресурсов"
+      "text": "Задача 2. Проверка безопасного состояния"
     },
     {
       "type": "p",
-      "text": "Алгоритм Банкира вычисляет вектор потребностей и проверяет возможность завершения всех процессов. Запрос временно применяют к копии распределения и сохраняют только при безопасном результате. Реализация приведена в листингах @лист:bank и @лист:resources."
-    },
-    {
-      "type": "p",
-      "text": "Проверка напечатанных данных задачи 2 Консольный вывод показан на рисунке @рис:task21."
-    },
-    {
-      "type": "figure",
-      "file": "скрины/l6-task2-frame-01.png",
-      "label": "task21",
-      "caption": "Проверка напечатанных данных задачи 2: кадр 1",
-      "width_cm": 16.0
-    },
-    {
-      "type": "p",
-      "text": "Рукописная проверка и ответ приведены на рисунках @рис:written_bank_steps и @рис:written_bank_answer."
+      "text": "Остаток потребности рассчитан как разность максимальной потребности и уже выделенных ресурсов. При x = 2 процессы D, C и B могут завершиться, после чего процессу A всё ещё не хватает RS5. Рукописная проверка приведена на рисунке @рис:written_bank_steps."
     },
     {
       "type": "figure",
@@ -642,6 +596,10 @@
       "caption": "Задача 2: рукописная проверка безопасности при x = 2",
       "label": "written_bank_steps",
       "width_cm": 13
+    },
+    {
+      "type": "p",
+      "text": "Всего в системе два экземпляра RS5: один уже выделен процессу A, другой свободен. Максимальная потребность A равна трём. Параметр x изменяет только запас RS3 и не устраняет дефицит RS5. Рукописный ответ приведён на рисунке @рис:written_bank_answer."
     },
     {
       "type": "figure",
@@ -652,44 +610,7 @@
     },
     {
       "type": "p",
-      "text": "Безопасная последовательность Банкира Консольный вывод показан на рисунке @рис:bank_run1."
-    },
-    {
-      "type": "figure",
-      "file": "скрины/l6-bank-frame-01.png",
-      "label": "bank_run1",
-      "caption": "Безопасная последовательность Банкира: кадр 1",
-      "width_cm": 16.0
-    },
-    {
-      "type": "p",
-      "text": "Выдача ресурсов по безопасному запросу Консольный вывод показан на рисунке @рис:grant1."
-    },
-    {
-      "type": "figure",
-      "file": "скрины/l6-grant-frame-01.png",
-      "label": "grant1",
-      "caption": "Выдача ресурсов по безопасному запросу: кадр 1",
-      "width_cm": 16.0
-    },
-    {
-      "type": "p",
-      "text": "Отказ в выдаче по небезопасному запросу Консольный вывод показан на рисунке @рис:deny1."
-    },
-    {
-      "type": "figure",
-      "file": "скрины/l6-deny-frame-01.png",
-      "label": "deny1",
-      "caption": "Отказ в выдаче по небезопасному запросу: кадр 1",
-      "width_cm": 16.0
-    },
-    {
-      "type": "p",
-      "text": "Для задачи 2 безопасного x нет. В последнем столбце выделена одна единица ресурса процессу A и свободна одна, при этом максимальная потребность A равна трём. Изменение x относится к третьему столбцу и не увеличивает запас пятого ресурса."
-    },
-    {
-      "type": "p",
-      "text": "Для исходных данных алгоритма Банкира существует последовательность P1, P3, P4, P0, P2. Запрос P1 (1, 0, 2) удовлетворяется, запрос P4 (3, 3, 0) отклоняется. При отказе исходные остатки сохраняются."
+      "text": "Для исходной таблицы безопасного значения x не существует: ни одна последовательность не включает все четыре процесса."
     },
     {
       "type": "h2",
@@ -697,7 +618,7 @@
     },
     {
       "type": "p",
-      "text": "Для заданных данных найдены два процесса во взаимоблокировке. Алгоритм Банкира разрешил безопасный запрос и сохранил исходное состояние при отказе."
+      "text": "Расчёт текущих запросов выявил взаимоблокировку P1 и P4. Расчёт максимальных потребностей отдельно показал, что ни одно значение x не гарантирует завершение всех процессов в задаче 2."
     },
     {
       "type": "element",
@@ -705,7 +626,7 @@
     },
     {
       "type": "p",
-      "text": "Проверены взаимное исключение потоков и процессов, запуск дочерних процессов по событию, ожидание производителя и потребителя, параллельное сложение матриц и выделение ресурсов. При работе с напечатанным набором задачи 2 выявлена нехватка ресурса, не зависящая от параметра x."
+      "text": "Проверены взаимное исключение потоков и процессов, запуск дочерних процессов по событию, ожидание производителя и потребителя, а также параллельное сложение матриц. В письменных задачах найдены процессы во взаимоблокировке и проверена возможность построить безопасную последовательность."
     }
   ],
   "listings": [
@@ -758,21 +679,6 @@
       "title": "Lab-06-bar.cpp",
       "label": "bar",
       "code": "#include <atomic>\n#include <barrier>\n#include <charconv>\n#include <iostream>\n#include <latch>\n#include <random>\n#include <stdexcept>\n#include <string_view>\n#include <thread>\n#include <vector>\n\nstatic int positive(std::string_view s, int limit)\n{\n    int value = 0;\n    const auto [end, error] = std::from_chars(s.data(), s.data() + s.size(), value);\n    if (error != std::errc{} || end != s.data() + s.size() || value < 1 || value > limit)\n        throw std::invalid_argument(\"parameter outside supported range\");\n    return value;\n}\n\nint main(int argc, char **argv)\n{\n    try {\n        if (argc != 4)\n            throw std::invalid_argument(\"usage: Lab-06-bar THREADS MATRICES SIZE\");\n        const int workers = positive(argv[1], 256);\n        const int count = positive(argv[2], 10000000);\n        const int size = positive(argv[3], 10000);\n        const auto cells = static_cast<std::size_t>(size) * size;\n        constexpr std::size_t max_values = 10000000;\n        if (cells > max_values || static_cast<std::size_t>(count) > max_values / cells ||\n            static_cast<std::size_t>(workers) > max_values / cells)\n            throw std::invalid_argument(\"matrix data or worker buffers exceed 10 million entries\");\n        std::mt19937 rng(42);\n        std::uniform_int_distribution<int> value(-2000, 2000);\n        std::vector<int> matrices(cells * count);\n        for (auto &entry : matrices)\n            entry = value(rng);\n        std::vector<std::vector<long long>> partial(workers, std::vector<long long>(cells));\n        std::vector<std::atomic<long long>> total(cells);\n        std::barrier phase(static_cast<std::ptrdiff_t>(workers));\n        std::latch start(1);\n        bool abort_start = false;\n        std::vector<std::jthread> threads;\n        threads.reserve(workers);\n        try {\n            for (int id = 0; id < workers; ++id) {\n                threads.emplace_back([&, id] {\n                    start.wait();\n                    if (abort_start)\n                        return;\n                    for (int m = id; m < count; m += workers) {\n                        for (std::size_t k = 0; k < cells; ++k)\n                            partial[id][k] += matrices[static_cast<std::size_t>(m) * cells + k];\n                    }\n                    phase.arrive_and_wait();\n                    for (std::size_t k = 0; k < cells; ++k)\n                        total[k].fetch_add(partial[id][k], std::memory_order_relaxed);\n                    phase.arrive_and_wait();\n                });\n            }\n        } catch (...) {\n            abort_start = true;\n            start.count_down();\n            throw;\n        }\n        start.count_down();\n        for (auto &thread : threads)\n            thread.join();\n        std::cout << \"threads=\" << workers << \" matrices=\" << count << \" size=\" << size << \" seed=42\\n\";\n        for (std::size_t k = 0; k < cells; ++k) {\n            long long reference = 0;\n            for (int m = 0; m < count; ++m)\n                reference += matrices[static_cast<std::size_t>(m) * cells + k];\n            const auto result = total[k].load(std::memory_order_relaxed);\n            if (reference != result)\n                throw std::logic_error(\"parallel result differs from serial reference\");\n            std::cout << result << ((k + 1) % size ? ' ' : '\\n');\n        }\n        std::cout << \"serial check: OK\\n\";\n        return 0;\n    } catch (const std::exception &e) {\n        std::cerr << e.what() << '\\n';\n        return 1;\n    }\n}"
-    },
-    {
-      "title": "Lab-06-dl.py",
-      "label": "dl",
-      "code": "from resources import DEADLOCK, detect\n\n\ndef main():\n    allocation, requests, available = DEADLOCK\n    print('Lab-06-dl | RS1 RS2 RS3 RS4 RS5')\n    for i, (held, pending) in enumerate(zip(allocation, requests, strict=True), 1):\n        print(f'P{i}: allocation={held}; request={pending}')\n    trace = detect(allocation, requests, available)\n    print(f'Initial Work = {trace.work[0]}')\n    for i, work in zip(trace.order, trace.work[1:], strict=True):\n        print(f'P{i + 1} finishes; Work = {work}')\n    print('Deadlocked:', ', '.join(f'P{i + 1}' for i in trace.blocked) or 'none')\n\n\nif __name__ == '__main__':\n    main()"
-    },
-    {
-      "title": "Lab-06-bank.py",
-      "label": "bank",
-      "code": "import argparse\n\nfrom resources import BANK, TASK2, request, safety\n\n\ndef sequence(trace, labels):\n    return ' -> '.join(labels[i] for i in trace.order) or 'none'\n\n\ndef main():\n    parser = argparse.ArgumentParser(description='Lab-06-bank: safety and resource grants')\n    options = parser.add_mutually_exclusive_group()\n    options.add_argument('--request', nargs=4, type=int, metavar=('PID', 'A', 'B', 'C'))\n    options.add_argument('--task2', type=int, metavar='X')\n    args = parser.parse_args()\n    if args.task2 is not None:\n        if args.task2 < 0:\n            parser.error('X must be nonnegative')\n        result = safety(*TASK2, (0, 0, args.task2, 1, 1))\n        print(f'Task 2: x={args.task2}; finishable: {sequence(result, \"ABCD\")}')\n        print('The stated fifth-resource maximum of process A is 3; the total is 2, independent of x.')\n        print('No nonnegative x makes this state safe.')\n        return\n    labels = tuple(f'P{i}' for i in range(len(BANK[0])))\n    allocation, maximum, available = BANK\n    if args.request is None:\n        trace = safety(*BANK)\n        print('Lab-06-bank | total A/B/C = (10, 5, 7)')\n        print(f'Safe sequence: {sequence(trace, labels)}')\n        print('Work:', *trace.work, sep=' -> ')\n        return\n    pid, *amounts = args.request\n    try:\n        decision = request(allocation, maximum, available, pid, amounts)\n    except ValueError as error:\n        parser.error(str(error))\n    print(f'P{pid} requests {tuple(amounts)}: {decision.status}')\n    print(f'Available after decision: {decision.available}')\n    if decision.status == 'granted' and decision.trace is not None:\n        print(f'Safe sequence: {sequence(decision.trace, labels)}')\n\n\nif __name__ == '__main__':\n    main()"
-    },
-    {
-      "title": "resources.py",
-      "label": "resources",
-      "code": "from dataclasses import dataclass\n\nVector = tuple[int, ...]\nMatrix = tuple[Vector, ...]\n\nDEADLOCK = (\n    ((0, 1, 1, 1, 2), (0, 1, 0, 1, 0), (0, 0, 0, 0, 1), (2, 1, 0, 0, 0)),\n    ((1, 1, 0, 2, 1), (0, 1, 0, 2, 1), (0, 2, 0, 3, 1), (0, 2, 1, 1, 0)),\n    (0, 1, 0, 2, 1),\n)\nTASK2 = (\n    ((1, 0, 2, 1, 1), (2, 0, 1, 1, 0), (1, 1, 0, 1, 0), (1, 1, 1, 1, 0)),\n    ((1, 1, 2, 1, 3), (2, 2, 2, 1, 0), (2, 1, 3, 1, 0), (1, 1, 2, 2, 1)),\n)\nBANK = (\n    ((0, 1, 0), (2, 0, 0), (3, 0, 2), (2, 1, 1), (0, 0, 2)),\n    ((7, 5, 3), (3, 2, 2), (9, 0, 2), (2, 2, 2), (4, 3, 3)),\n    (3, 3, 2),\n)\n\n\n@dataclass(frozen=True)\nclass Trace:\n    order: tuple[int, ...]\n    blocked: tuple[int, ...]\n    work: tuple[Vector, ...]\n\n\n@dataclass(frozen=True)\nclass Decision:\n    status: str\n    allocation: Matrix\n    available: Vector\n    trace: Trace | None = None\n\n\ndef vector(values, width):\n    values = tuple(values)\n    if len(values) != width or any(type(v) is not int or v < 0 for v in values):\n        raise ValueError('expected a nonnegative integer resource vector of the required width')\n    return values\n\n\ndef state(allocation, demands, available):\n    available = tuple(available)\n    width = len(available)\n    if width == 0:\n        raise ValueError('at least one resource type is required')\n    allocation = tuple(vector(row, width) for row in allocation)\n    demands = tuple(vector(row, width) for row in demands)\n    if len(allocation) != len(demands):\n        raise ValueError('process counts differ')\n    return allocation, demands, vector(available, width)\n\n\ndef leq(left, right):\n    return all(a <= b for a, b in zip(left, right, strict=True))\n\n\ndef add(left, right):\n    return tuple(a + b for a, b in zip(left, right, strict=True))\n\n\ndef sub(left, right):\n    return tuple(a - b for a, b in zip(left, right, strict=True))\n\n\ndef scan(allocation, demands, available, *, detect_only):\n    done = [detect_only and not any(row) for row in allocation]\n    order = []\n    work = [available]\n    while True:\n        count = len(order)\n        for pid, required in enumerate(demands):\n            if not done[pid] and leq(required, work[-1]):\n                work.append(add(work[-1], allocation[pid]))\n                order.append(pid)\n                done[pid] = True\n        if count == len(order):\n            return Trace(tuple(order), tuple(i for i, value in enumerate(done) if not value), tuple(work))\n\n\ndef detect(allocation, requests, available):\n    return scan(*state(allocation, requests, available), detect_only=True)\n\n\ndef need(allocation, maximum):\n    if any(not leq(a, m) for a, m in zip(allocation, maximum, strict=True)):\n        raise ValueError('allocation cannot exceed maximum')\n    return tuple(sub(m, a) for a, m in zip(allocation, maximum, strict=True))\n\n\ndef safety(allocation, maximum, available):\n    allocation, maximum, available = state(allocation, maximum, available)\n    return scan(allocation, need(allocation, maximum), available, detect_only=False)\n\n\ndef request(allocation, maximum, available, pid, amounts):\n    allocation, maximum, available = state(allocation, maximum, available)\n    if type(pid) is not int or not 0 <= pid < len(allocation):\n        raise ValueError('unknown process')\n    amounts = vector(amounts, len(available))\n    if not leq(amounts, need(allocation, maximum)[pid]):\n        return Decision('exceeds-need', allocation, available)\n    if not leq(amounts, available):\n        return Decision('unavailable', allocation, available)\n    proposed = allocation[:pid] + (add(allocation[pid], amounts),) + allocation[pid + 1:]\n    balance = sub(available, amounts)\n    trace = safety(proposed, maximum, balance)\n    if trace.blocked:\n        return Decision('unsafe', allocation, available, trace)\n    return Decision('granted', proposed, balance, trace)"
     }
   ]
 }
