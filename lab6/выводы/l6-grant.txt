@@ -1,0 +1,3 @@
+P1 requests (1, 0, 2): granted
+Available after decision: (2, 3, 0)
+Safe sequence: P1 -> P3 -> P4 -> P0 -> P2

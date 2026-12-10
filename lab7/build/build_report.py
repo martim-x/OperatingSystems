@@ -30,16 +30,13 @@ def make_template(path):
 def build_with_layout(model, out_path, *args, **kwargs):
     entries = base_build(model, out_path, *args, **kwargs)
     doc = Document(out_path)
+    doc.styles['Изображение'].paragraph_format.keep_with_next = False
     appendix = False
     paragraphs = doc.paragraphs
     for i, p in enumerate(paragraphs):
         text, style = p.text, p.style.name
         if style == 'Титульный лист' and text.startswith(('Студент ', 'Марушко ', 'Проверил:')):
             p.paragraph_format.left_indent = Mm(78)
-        elif style == 'Подраздел' and text.startswith(('2.2 ', '2.4 ', '4.2 ')):
-            p.paragraph_format.page_break_before = True
-        elif style == 'Текст' and text.startswith('В Linux первый процесс завершился'):
-            p.paragraph_format.page_break_before = True
         if text == 'ПРИЛОЖЕНИЕ А':
             appendix = True
         if not (appendix and style == 'Normal' and '\n' in text):

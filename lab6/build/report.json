@@ -16,6 +16,7 @@
     "editing_minutes": 126,
     "last_modified_by": "Марушко Тимофей"
   },
+  "appendix_title": "Исходные тексты программ",
   "blocks": [
     {
       "type": "element",
@@ -27,7 +28,7 @@
     },
     {
       "type": "p",
-      "text": "Для достижения цели поставлены следующие задачи:"
+      "text": "Задачи работы:"
     },
     {
       "type": "enum",
@@ -35,12 +36,13 @@
         "реализовать взаимное исключение потоков и процессов в Windows с помощью критической секции, мьютекса и семафора, а также запуск дочерних процессов по событию;",
         "реализовать взаимное исключение потоков и процессов в Linux с помощью мьютекса и межпроцессного семафора;",
         "реализовать задачу производителя и потребителя с ограниченным буфером и проверить параллельное сложение матриц с барьерами и атомарными операциями в обеих ОС;",
-        "решить на бумаге две задачи: обнаружить взаимоблокировку и построить ресурсный граф, затем проверить, существует ли безопасное значение параметра x."
+        "решить две расчётные задачи: обнаружить взаимоблокировку, построить ресурсный граф и проверить, существует ли безопасное значение x;",
+        "реализовать обнаружение взаимоблокировок и алгоритм Банкира; проверить оба алгоритма на данных методички."
       ]
     },
     {
       "type": "p",
-      "text": "Консольные прогоны Windows выполнены из рабочего каталога профиля User-6d4ec851. Ubuntu запущена в WSL 2 под Linux-пользователем User-6d4ec851. Результаты показаны на снимках реальных окон и сверены с выводом тех же запусков."
+      "text": "Программы проверены в Windows и в Ubuntu под WSL 2. Снимки показывают отдельные этапы, а полные журналы позволяют проверить порядок событий и число итераций."
     },
     {
       "type": "h1",
@@ -60,7 +62,7 @@
     },
     {
       "type": "p",
-      "text": "Критическая секция Консольный вывод показан на рисунках @рис:win_a1, @рис:win_a2, @рис:win_a3."
+      "text": "Начало работы и вход в критическую секцию показаны на рисунках @рис:win_a1 и @рис:win_a2."
     },
     {
       "type": "figure",
@@ -75,6 +77,14 @@
       "label": "win_a2",
       "caption": "Критическая секция: кадр 2",
       "width_cm": 16.0
+    },
+    {
+      "type": "p",
+      "text": "Итерации вне диапазона 30–60 могут выполняться одновременно с защищёнными."
+    },
+    {
+      "type": "p",
+      "text": "Заключительный фрагмент работы потоков показан на рисунке @рис:win_a3."
     },
     {
       "type": "figure",
@@ -101,7 +111,7 @@
     },
     {
       "type": "p",
-      "text": "Именованный мьютекс Консольный вывод показан на рисунках @рис:win_b1, @рис:win_b2, @рис:win_b3."
+      "text": "Работа родителя и захват мьютекса показаны на рисунках @рис:win_b1 и @рис:win_b2."
     },
     {
       "type": "figure",
@@ -118,11 +128,23 @@
       "width_cm": 16.0
     },
     {
+      "type": "p",
+      "text": "Журнал в родительской консоли сохраняет границы защищённого участка."
+    },
+    {
+      "type": "p",
+      "text": "Окончание цикла родителя показано на рисунке @рис:win_b3."
+    },
+    {
       "type": "figure",
       "file": "скрины/l6-win-b-frame-04.png",
       "label": "win_b3",
       "caption": "Именованный мьютекс: кадр 3",
       "width_cm": 16.0
+    },
+    {
+      "type": "p",
+      "text": "Дочерние процессы заканчивают свои циклы независимо от родителя."
     },
     {
       "type": "p",
@@ -160,7 +182,7 @@
     },
     {
       "type": "p",
-      "text": "Бинарный семафор Консольный вывод показан на рисунках @рис:win_c1, @рис:win_c2, @рис:win_c3."
+      "text": "Работа родителя и захват семафора показаны на рисунках @рис:win_c1 и @рис:win_c2."
     },
     {
       "type": "figure",
@@ -177,11 +199,23 @@
       "width_cm": 16.0
     },
     {
+      "type": "p",
+      "text": "Счётчик семафора равен единице, поэтому разрешение получает только один процесс."
+    },
+    {
+      "type": "p",
+      "text": "Окончание цикла родителя показано на рисунке @рис:win_c3."
+    },
+    {
       "type": "figure",
       "file": "скрины/l6-win-c-frame-04.png",
       "label": "win_c3",
       "caption": "Бинарный семафор: кадр 3",
       "width_cm": 16.0
+    },
+    {
+      "type": "p",
+      "text": "Родитель ждёт завершения обоих дочерних процессов."
     },
     {
       "type": "p",
@@ -211,7 +245,7 @@
     },
     {
       "type": "p",
-      "text": "Событие создаётся несигнальным, поэтому дочерние процессы ждут, пока родитель войдёт в итерацию 16 и вызовет SetEvent. С этого момента оба ребёнка могут начать свои циклы. Родитель завершает собственный цикл, дожидается детей и закрывает дескриптор события."
+      "text": "Дочерние процессы ждут сигнала, поскольку событие изначально сброшено. Родитель вызывает SetEvent перед итерацией 16, и оба процесса начинают свои циклы. Завершив собственный цикл, родитель дожидается дочерних процессов и закрывает дескриптор события."
     },
     {
       "type": "p",
@@ -219,7 +253,7 @@
     },
     {
       "type": "p",
-      "text": "Событие с ручным сбросом Консольный вывод показан на рисунках @рис:win_d1, @рис:win_d2, @рис:win_d3."
+      "text": "Первые итерации родителя и установка события показаны на рисунках @рис:win_d1 и @рис:win_d2."
     },
     {
       "type": "figure",
@@ -236,11 +270,23 @@
       "width_cm": 16.0
     },
     {
+      "type": "p",
+      "text": "До EVENT_SET дочерние процессы не печатают итерации."
+    },
+    {
+      "type": "p",
+      "text": "Окончание цикла родителя показано на рисунке @рис:win_d3."
+    },
+    {
       "type": "figure",
       "file": "скрины/l6-win-d-frame-05.png",
       "label": "win_d3",
       "caption": "Событие с ручным сбросом: кадр 3",
       "width_cm": 16.0
+    },
+    {
+      "type": "p",
+      "text": "К концу прогона родитель выполнил все 1000 итераций."
     },
     {
       "type": "p",
@@ -251,14 +297,14 @@
       "file": "скрины/l6-win-d-live-A.png",
       "label": "win_d_child_a",
       "caption": "Lab-06d: живое окно дочернего процесса A, PID 35008",
-      "width_cm": 16.0
+      "width_cm": 14.5
     },
     {
       "type": "figure",
       "file": "скрины/l6-win-d-live-B.png",
       "label": "win_d_child_b",
       "caption": "Lab-06d: живое окно дочернего процесса B, PID 10376",
-      "width_cm": 16.0
+      "width_cm": 14.5
     },
     {
       "type": "p",
@@ -294,21 +340,37 @@
     },
     {
       "type": "p",
-      "text": "Общий мьютекс трёх потоков Ubuntu Консольный вывод показан на рисунках @рис:linux_a1, @рис:linux_a2, @рис:linux_a3."
+      "text": "Начало работы трёх потоков в Ubuntu показано на рисунке @рис:linux_a1."
     },
     {
       "type": "figure",
       "file": "скрины/l6-linux-a-frame-01.png",
       "label": "linux_a1",
       "caption": "Общий мьютекс трёх потоков Ubuntu: кадр 1",
-      "width_cm": 16.0
+      "width_cm": 14.5
+    },
+    {
+      "type": "p",
+      "text": "Общий PID подтверждает, что все три потока относятся к одному процессу."
+    },
+    {
+      "type": "p",
+      "text": "Вход в защищённый интервал показан на рисунке @рис:linux_a2."
     },
     {
       "type": "figure",
       "file": "скрины/l6-linux-a-frame-02.png",
       "label": "linux_a2",
       "caption": "Общий мьютекс трёх потоков Ubuntu: кадр 2",
-      "width_cm": 16.0
+      "width_cm": 14.5
+    },
+    {
+      "type": "p",
+      "text": "Пока один поток выполняет защищённые итерации, остальные ждут перед итерацией 30."
+    },
+    {
+      "type": "p",
+      "text": "Заключительный фрагмент работы потоков показан на рисунке @рис:linux_a3."
     },
     {
       "type": "figure",
@@ -335,7 +397,7 @@
     },
     {
       "type": "p",
-      "text": "Два дочерних процесса получают отдельные псевдотерминалы. Их вывод виден в двух правых панелях, слева сохраняется полный журнал процесса и дочерних участников. Ход и результат показаны на рисунках @рис:linux_b_start, @рис:linux_b_lock и @рис:linux_b_end."
+      "text": "Запуск трёх процессов в отдельных панелях и защищённый интервал показаны на рисунках @рис:linux_b_start и @рис:linux_b_lock."
     },
     {
       "type": "figure",
@@ -350,6 +412,14 @@
       "label": "linux_b_lock",
       "caption": "Lab-06b: Выполнение защищённого интервала",
       "width_cm": 16.0
+    },
+    {
+      "type": "p",
+      "text": "У участников разные PID, но семафор у них общий."
+    },
+    {
+      "type": "p",
+      "text": "Завершение трёх процессов показано на рисунке @рис:linux_b_end."
     },
     {
       "type": "figure",
@@ -380,29 +450,45 @@
     },
     {
       "type": "p",
-      "text": "Сначала создаются буфер и потоки производителя и потребителя. Пустая очередь приостанавливает потребителя, полная – производителя; изменение состояния будит другую сторону, и та повторно проверяет предикат под блокировкой. После остановки производства потребитель забирает остаток, главный поток дожидается обоих."
+      "text": "Когда очередь пуста, потребитель ждёт поступления элемента. Когда она заполнена, производитель ждёт свободного места. После пробуждения поток заново проверяет состояние очереди под блокировкой. Когда производство прекращается, потребитель забирает оставшиеся элементы."
     },
     {
       "type": "p",
-      "text": "В Windows буфер защищён критической секцией, в Linux мьютексом POSIX. Производитель ждёт свободного места, потребитель ждёт появления элемента. Статистика печатается каждые пять секунд. Исходный текст приведён в листинге @лист:conds."
+      "text": "В Windows очередь защищена критической секцией, в Linux – мьютексом POSIX. Каждые пять секунд программа выводит счётчики, заполнение очереди, скорость и время работы обоих потоков. Код приведён в листинге @лист:conds."
     },
     {
       "type": "p",
-      "text": "Windows: ожидание производителя на полном буфере Консольный вывод показан на рисунках @рис:win_full1, @рис:win_full2, @рис:win_full3."
+      "text": "Первое ожидание производителя при полном буфере показано на рисунке @рис:win_full1."
     },
     {
       "type": "figure",
       "file": "скрины/l6-win-full-frame-01.png",
       "label": "win_full1",
       "caption": "Windows: ожидание производителя на полном буфере: кадр 1",
-      "width_cm": 16.0
+      "width_cm": 14.5
+    },
+    {
+      "type": "p",
+      "text": "Для этого прогона производитель работает быстрее потребителя, поэтому очередь заполняется."
+    },
+    {
+      "type": "p",
+      "text": "Работа очереди после первого ожидания показана на рисунке @рис:win_full2."
     },
     {
       "type": "figure",
       "file": "скрины/l6-win-full-frame-08.png",
       "label": "win_full2",
       "caption": "Windows: ожидание производителя на полном буфере: кадр 2",
-      "width_cm": 16.0
+      "width_cm": 14.5
+    },
+    {
+      "type": "p",
+      "text": "После извлечения элемента появляется свободное место и производитель может продолжить."
+    },
+    {
+      "type": "p",
+      "text": "Итоговые счётчики Windows приведены на рисунке @рис:win_full3."
     },
     {
       "type": "figure",
@@ -413,11 +499,11 @@
     },
     {
       "type": "p",
-      "text": "Завершение прогона: произведено и потреблено по 42 элементов, буфер пуст."
+      "text": "К концу прогона производитель добавил 42 элемента, потребитель забрал все. Буфер остался пустым."
     },
     {
       "type": "p",
-      "text": "Windows: ожидание потребителя на пустом буфере Консольный вывод показан на рисунках @рис:win_empty1, @рис:win_empty2, @рис:win_empty3."
+      "text": "Ожидание потребителя при пустом буфере в Windows показано на рисунках @рис:win_empty1 и @рис:win_empty2."
     },
     {
       "type": "figure",
@@ -434,6 +520,14 @@
       "width_cm": 16.0
     },
     {
+      "type": "p",
+      "text": "Добавление элемента позволяет потребителю продолжить работу."
+    },
+    {
+      "type": "p",
+      "text": "Итоговые счётчики Windows приведены на рисунке @рис:win_empty3."
+    },
+    {
       "type": "figure",
       "file": "скрины/l6-win-empty-frame-09.png",
       "label": "win_empty3",
@@ -442,11 +536,11 @@
     },
     {
       "type": "p",
-      "text": "Завершение прогона: произведено и потреблено по 39 элементов, буфер пуст."
+      "text": "К концу прогона оба счётчика показали 39, в буфере не осталось элементов."
     },
     {
       "type": "p",
-      "text": "Ubuntu: ожидание производителя на полном буфере Консольный вывод показан на рисунках @рис:linux_full1, @рис:linux_full2, @рис:linux_full3."
+      "text": "Ожидание производителя при полном буфере в Ubuntu показано на рисунках @рис:linux_full1 и @рис:linux_full2."
     },
     {
       "type": "figure",
@@ -463,6 +557,14 @@
       "width_cm": 16.0
     },
     {
+      "type": "p",
+      "text": "При заполненном буфере добавление возобновляется только после извлечения элемента."
+    },
+    {
+      "type": "p",
+      "text": "Итоговые счётчики Ubuntu приведены на рисунке @рис:linux_full3."
+    },
+    {
       "type": "figure",
       "file": "скрины/l6-linux-full-frame-09.png",
       "label": "linux_full3",
@@ -471,11 +573,11 @@
     },
     {
       "type": "p",
-      "text": "Завершение прогона: произведено и потреблено по 44 элементов, буфер пуст."
+      "text": "К концу прогона оба счётчика показали 44, в буфере не осталось элементов."
     },
     {
       "type": "p",
-      "text": "Ubuntu: ожидание потребителя на пустом буфере Консольный вывод показан на рисунках @рис:linux_empty1, @рис:linux_empty2, @рис:linux_empty3."
+      "text": "Ожидание потребителя при пустом буфере в Ubuntu показано на рисунках @рис:linux_empty1 и @рис:linux_empty2."
     },
     {
       "type": "figure",
@@ -492,6 +594,14 @@
       "width_cm": 16.0
     },
     {
+      "type": "p",
+      "text": "Потребитель извлекает элемент только после того, как производитель добавит его в очередь."
+    },
+    {
+      "type": "p",
+      "text": "Итоговые счётчики Ubuntu приведены на рисунке @рис:linux_empty3."
+    },
+    {
       "type": "figure",
       "file": "скрины/l6-linux-empty-frame-09.png",
       "label": "linux_empty3",
@@ -500,7 +610,7 @@
     },
     {
       "type": "p",
-      "text": "Завершение прогона: произведено и потреблено по 41 элементов, буфер пуст."
+      "text": "К концу прогона оба счётчика показали 41, в буфере не осталось элементов."
     },
     {
       "type": "h2",
@@ -508,15 +618,15 @@
     },
     {
       "type": "p",
-      "text": "Исходные матрицы создаются до запуска потоков. Каждый поток вычисляет частичную сумму; первый барьер отделяет вычисление от общего суммирования, второй – суммирование от окончания работы. Главный поток дожидается участников и сравнивает результат с последовательным эталоном."
+      "text": "Каждый поток складывает свою группу матриц. Первый барьер не даёт начать сведение, пока не готовы все частичные суммы. После атомарного сложения второй барьер гарантирует, что итоговая матрица собрана полностью."
     },
     {
       "type": "p",
-      "text": "Семь матриц 3×3 генерируются до запуска четырёх потоков. После первого барьера частичные суммы объединяются атомарно; второй барьер отделяет вычисление от печати. Код приведён в листинге @лист:bar."
+      "text": "В проверочном запуске четыре потока сложили семь матриц 3×3. Главный поток сверил каждый элемент результата с последовательной суммой. Код приведён в листинге @лист:bar."
     },
     {
       "type": "p",
-      "text": "Windows: сумма семи матриц Консольный вывод показан на рисунке @рис:bar_win1."
+      "text": "Запуск в Windows и результат проверки показаны на рисунке @рис:bar_win1."
     },
     {
       "type": "figure",
@@ -527,7 +637,7 @@
     },
     {
       "type": "p",
-      "text": "Ubuntu: сумма семи матриц Консольный вывод показан на рисунке @рис:bar_linux1."
+      "text": "На рисунке @рис:bar_linux1 приведён результат запуска в Ubuntu с теми же параметрами."
     },
     {
       "type": "figure",
@@ -558,7 +668,7 @@
     },
     {
       "type": "p",
-      "text": "Для решения сравнивали текущий запрос каждого процесса с вектором свободных ресурсов Work. После условного завершения процесса к Work добавляли ресурсы, которые он удерживал до проверки. Рукописные исходные данные и расчёт приведены на рисунке @рис:written_dl_steps."
+      "text": "На каждом шаге текущий запрос процесса сравнивается с вектором свободных ресурсов Work. Если запрос можно удовлетворить, процесс условно завершается и к Work добавляются ресурсы, которые он удерживал. Матрицы и ход расчёта показаны на рисунке @рис:written_dl_steps."
     },
     {
       "type": "figure",
@@ -569,7 +679,11 @@
     },
     {
       "type": "p",
-      "text": "Процесс P2 освобождает вектор (0, 1, 0, 1, 0), поэтому Work меняется с (0, 1, 0, 2, 1) на (0, 2, 0, 3, 1). После P3 получается (0, 2, 0, 3, 2). P1 ждёт RS1, удерживаемый P4, а P4 ждёт RS3, удерживаемый P1. Полный рукописный граф приведён на рисунке @рис:written_dl_graph."
+      "text": "После P2 вектор Work равен (0, 2, 0, 3, 1), после P3 – (0, 2, 0, 3, 2)."
+    },
+    {
+      "type": "p",
+      "text": "Ресурсный граф на рисунке @рис:written_dl_graph показывает цикл: P1 ждёт RS1, удерживаемый P4, а P4 ждёт RS3, удерживаемый P1."
     },
     {
       "type": "figure",
@@ -588,7 +702,7 @@
     },
     {
       "type": "p",
-      "text": "Остаток потребности рассчитан как разность максимальной потребности и уже выделенных ресурсов. При x = 2 процессы D, C и B могут завершиться, после чего процессу A всё ещё не хватает RS5. Рукописная проверка приведена на рисунке @рис:written_bank_steps."
+      "text": "Оставшаяся потребность равна разности между максимумом и уже выделенными ресурсами. При x = 2 могут завершиться D, C и B, но процессу A всё ещё не хватает RS5. Шаги расчёта показаны на рисунке @рис:written_bank_steps."
     },
     {
       "type": "figure",
@@ -599,7 +713,11 @@
     },
     {
       "type": "p",
-      "text": "Всего в системе два экземпляра RS5: один уже выделен процессу A, другой свободен. Максимальная потребность A равна трём. Параметр x изменяет только запас RS3 и не устраняет дефицит RS5. Рукописный ответ приведён на рисунке @рис:written_bank_answer."
+      "text": "Всего есть две единицы RS5: одна у процесса A, другая свободна. Для завершения A нужны три, а x меняет только запас RS3."
+    },
+    {
+      "type": "p",
+      "text": "Ответ на задачу записан на листе и приведён на рисунке @рис:written_bank_answer."
     },
     {
       "type": "figure",
@@ -614,11 +732,71 @@
     },
     {
       "type": "h2",
+      "text": "Lab-06-dl. Обнаружение взаимоблокировки"
+    },
+    {
+      "type": "p",
+      "text": "Программа проверяет текущие запросы по мере освобождения ресурсов. Исходные данные задачи 1 и ход программного расчёта показаны на рисунке @рис:dl_run1, исходный код – в листингах @лист:dl и @лист:resources."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/l6-dl-frame-01.png",
+      "label": "dl_run1",
+      "caption": "Обнаружение взаимоблокировки на данных задачи 1",
+      "width_cm": 16.0
+    },
+    {
+      "type": "p",
+      "text": "Программа завершила проверку после P2 и P3. Процессы P1 и P4 остались во взаимоблокировке, как и в ручном расчёте."
+    },
+    {
+      "type": "h2",
+      "text": "Lab-06-bank. Алгоритм Банкира"
+    },
+    {
+      "type": "p",
+      "text": "В примере из методички всего 10, 5 и 7 единиц ресурсов A, B и C. В начале свободно (3, 3, 2). Вектор Work на каждом шаге показан на рисунке @рис:bank_run1, код приведён в листинге @лист:bank."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/l6-bank-frame-01.png",
+      "label": "bank_run1",
+      "caption": "Безопасная последовательность для исходного распределения",
+      "width_cm": 16.0
+    },
+    {
+      "type": "p",
+      "text": "Безопасный порядок: P1, P3, P4, P0, P2. После условного завершения всех пяти процессов свободен весь исходный запас."
+    },
+    {
+      "type": "p",
+      "text": "На рисунках @рис:grant1 и @рис:deny1 показаны два независимых запроса к одному и тому же исходному состоянию."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/l6-grant-frame-01.png",
+      "label": "grant1",
+      "caption": "Выдача ресурсов процессу P1",
+      "width_cm": 16.0
+    },
+    {
+      "type": "figure",
+      "file": "скрины/l6-deny-frame-01.png",
+      "label": "deny1",
+      "caption": "Отказ в выдаче ресурсов процессу P4",
+      "width_cm": 16.0
+    },
+    {
+      "type": "p",
+      "text": "Запрос P1 (1, 0, 2) можно выдать: остаётся безопасная последовательность, свободный запас уменьшается до (2, 3, 0). Запрос P4 (3, 3, 0) укладывается в свободный запас, но оставляет систему без безопасной последовательности. Программа отказывает и сохраняет исходный запас (3, 3, 2)."
+    },
+    {
+      "type": "h2",
       "text": "Выводы по разделу"
     },
     {
       "type": "p",
-      "text": "Расчёт текущих запросов выявил взаимоблокировку P1 и P4. Расчёт максимальных потребностей отдельно показал, что ни одно значение x не гарантирует завершение всех процессов в задаче 2."
+      "text": "Ручной и программный расчёты дали один результат: P1 и P4 взаимно заблокированы. В задаче 2 безопасного значения x не существует. В отдельном примере алгоритм Банкира нашёл безопасный порядок для исходного состояния. После пробной выдачи по запросу P4 такого порядка не нашлось, поэтому ресурсы не выданы."
     },
     {
       "type": "element",
@@ -626,7 +804,7 @@
     },
     {
       "type": "p",
-      "text": "Проверены взаимное исключение потоков и процессов, запуск дочерних процессов по событию, ожидание производителя и потребителя, а также параллельное сложение матриц. В письменных задачах найдены процессы во взаимоблокировке и проверена возможность построить безопасную последовательность."
+      "text": "В Windows и Linux ни один участник не вошёл в защищённый диапазон 30–60, пока его занимал другой. В Windows дочерние процессы начали работу после сигнала родителя. Проверка буфера показала обе причины ожидания, а параллельная сумма семи матриц совпала с последовательной. Расчёты и программы показали, как отличить уже возникшую взаимоблокировку от небезопасного распределения, при котором ещё можно отказать в выдаче ресурсов."
     }
   ],
   "listings": [
@@ -679,6 +857,21 @@
       "title": "Lab-06-bar.cpp",
       "label": "bar",
       "code": "#include <atomic>\n#include <barrier>\n#include <charconv>\n#include <iostream>\n#include <latch>\n#include <random>\n#include <stdexcept>\n#include <string_view>\n#include <thread>\n#include <vector>\n\nstatic int positive(std::string_view s, int limit)\n{\n    int value = 0;\n    const auto [end, error] = std::from_chars(s.data(), s.data() + s.size(), value);\n    if (error != std::errc{} || end != s.data() + s.size() || value < 1 || value > limit)\n        throw std::invalid_argument(\"parameter outside supported range\");\n    return value;\n}\n\nint main(int argc, char **argv)\n{\n    try {\n        if (argc != 4)\n            throw std::invalid_argument(\"usage: Lab-06-bar THREADS MATRICES SIZE\");\n        const int workers = positive(argv[1], 256);\n        const int count = positive(argv[2], 10000000);\n        const int size = positive(argv[3], 10000);\n        const auto cells = static_cast<std::size_t>(size) * size;\n        constexpr std::size_t max_values = 10000000;\n        if (cells > max_values || static_cast<std::size_t>(count) > max_values / cells ||\n            static_cast<std::size_t>(workers) > max_values / cells)\n            throw std::invalid_argument(\"matrix data or worker buffers exceed 10 million entries\");\n        std::mt19937 rng(42);\n        std::uniform_int_distribution<int> value(-2000, 2000);\n        std::vector<int> matrices(cells * count);\n        for (auto &entry : matrices)\n            entry = value(rng);\n        std::vector<std::vector<long long>> partial(workers, std::vector<long long>(cells));\n        std::vector<std::atomic<long long>> total(cells);\n        std::barrier phase(static_cast<std::ptrdiff_t>(workers));\n        std::latch start(1);\n        bool abort_start = false;\n        std::vector<std::jthread> threads;\n        threads.reserve(workers);\n        try {\n            for (int id = 0; id < workers; ++id) {\n                threads.emplace_back([&, id] {\n                    start.wait();\n                    if (abort_start)\n                        return;\n                    for (int m = id; m < count; m += workers) {\n                        for (std::size_t k = 0; k < cells; ++k)\n                            partial[id][k] += matrices[static_cast<std::size_t>(m) * cells + k];\n                    }\n                    phase.arrive_and_wait();\n                    for (std::size_t k = 0; k < cells; ++k)\n                        total[k].fetch_add(partial[id][k], std::memory_order_relaxed);\n                    phase.arrive_and_wait();\n                });\n            }\n        } catch (...) {\n            abort_start = true;\n            start.count_down();\n            throw;\n        }\n        start.count_down();\n        for (auto &thread : threads)\n            thread.join();\n        std::cout << \"threads=\" << workers << \" matrices=\" << count << \" size=\" << size << \" seed=42\\n\";\n        for (std::size_t k = 0; k < cells; ++k) {\n            long long reference = 0;\n            for (int m = 0; m < count; ++m)\n                reference += matrices[static_cast<std::size_t>(m) * cells + k];\n            const auto result = total[k].load(std::memory_order_relaxed);\n            if (reference != result)\n                throw std::logic_error(\"parallel result differs from serial reference\");\n            std::cout << result << ((k + 1) % size ? ' ' : '\\n');\n        }\n        std::cout << \"serial check: OK\\n\";\n        return 0;\n    } catch (const std::exception &e) {\n        std::cerr << e.what() << '\\n';\n        return 1;\n    }\n}"
+    },
+    {
+      "title": "Lab-06-dl.py",
+      "label": "dl",
+      "code": "from resources import DEADLOCK, detect\n\n\ndef main():\n    allocation, requests, available = DEADLOCK\n    print('Lab-06-dl | RS1 RS2 RS3 RS4 RS5')\n    for i, (held, pending) in enumerate(zip(allocation, requests, strict=True), 1):\n        print(f'P{i}: allocation={held}; request={pending}')\n    trace = detect(allocation, requests, available)\n    print(f'Initial Work = {trace.work[0]}')\n    for i, work in zip(trace.order, trace.work[1:], strict=True):\n        print(f'P{i + 1} finishes; Work = {work}')\n    print('Deadlocked:', ', '.join(f'P{i + 1}' for i in trace.blocked) or 'none')\n\n\nif __name__ == '__main__':\n    main()"
+    },
+    {
+      "title": "Lab-06-bank.py",
+      "label": "bank",
+      "code": "import argparse\n\nfrom resources import BANK, TASK2, request, safety\n\n\ndef sequence(trace, labels):\n    return ' -> '.join(labels[i] for i in trace.order) or 'none'\n\n\ndef main():\n    parser = argparse.ArgumentParser(description='Lab-06-bank: safety and resource grants')\n    options = parser.add_mutually_exclusive_group()\n    options.add_argument('--request', nargs=4, type=int, metavar=('PID', 'A', 'B', 'C'))\n    options.add_argument('--task2', type=int, metavar='X')\n    args = parser.parse_args()\n    if args.task2 is not None:\n        if args.task2 < 0:\n            parser.error('X must be nonnegative')\n        result = safety(*TASK2, (0, 0, args.task2, 1, 1))\n        print(f'Task 2: x={args.task2}; finishable: {sequence(result, \"ABCD\")}')\n        print('The stated fifth-resource maximum of process A is 3; the total is 2, independent of x.')\n        print('No nonnegative x makes this state safe.')\n        return\n    labels = tuple(f'P{i}' for i in range(len(BANK[0])))\n    allocation, maximum, available = BANK\n    if args.request is None:\n        trace = safety(*BANK)\n        print('Lab-06-bank | total A/B/C = (10, 5, 7)')\n        print(f'Safe sequence: {sequence(trace, labels)}')\n        print('Work:', *trace.work, sep=' -> ')\n        return\n    pid, *amounts = args.request\n    try:\n        decision = request(allocation, maximum, available, pid, amounts)\n    except ValueError as error:\n        parser.error(str(error))\n    print(f'P{pid} requests {tuple(amounts)}: {decision.status}')\n    print(f'Available after decision: {decision.available}')\n    if decision.status == 'granted' and decision.trace is not None:\n        print(f'Safe sequence: {sequence(decision.trace, labels)}')\n\n\nif __name__ == '__main__':\n    main()"
+    },
+    {
+      "title": "resources.py",
+      "label": "resources",
+      "code": "from dataclasses import dataclass\n\nVector = tuple[int, ...]\nMatrix = tuple[Vector, ...]\n\nDEADLOCK = (\n    ((0, 1, 1, 1, 2), (0, 1, 0, 1, 0), (0, 0, 0, 0, 1), (2, 1, 0, 0, 0)),\n    ((1, 1, 0, 2, 1), (0, 1, 0, 2, 1), (0, 2, 0, 3, 1), (0, 2, 1, 1, 0)),\n    (0, 1, 0, 2, 1),\n)\nTASK2 = (\n    ((1, 0, 2, 1, 1), (2, 0, 1, 1, 0), (1, 1, 0, 1, 0), (1, 1, 1, 1, 0)),\n    ((1, 1, 2, 1, 3), (2, 2, 2, 1, 0), (2, 1, 3, 1, 0), (1, 1, 2, 2, 1)),\n)\nBANK = (\n    ((0, 1, 0), (2, 0, 0), (3, 0, 2), (2, 1, 1), (0, 0, 2)),\n    ((7, 5, 3), (3, 2, 2), (9, 0, 2), (2, 2, 2), (4, 3, 3)),\n    (3, 3, 2),\n)\n\n\n@dataclass(frozen=True)\nclass Trace:\n    order: tuple[int, ...]\n    blocked: tuple[int, ...]\n    work: tuple[Vector, ...]\n\n\n@dataclass(frozen=True)\nclass Decision:\n    status: str\n    allocation: Matrix\n    available: Vector\n    trace: Trace | None = None\n\n\ndef vector(values, width):\n    values = tuple(values)\n    if len(values) != width or any(type(v) is not int or v < 0 for v in values):\n        raise ValueError('expected a nonnegative integer resource vector of the required width')\n    return values\n\n\ndef state(allocation, demands, available):\n    available = tuple(available)\n    width = len(available)\n    if width == 0:\n        raise ValueError('at least one resource type is required')\n    allocation = tuple(vector(row, width) for row in allocation)\n    demands = tuple(vector(row, width) for row in demands)\n    if len(allocation) != len(demands):\n        raise ValueError('process counts differ')\n    return allocation, demands, vector(available, width)\n\n\ndef leq(left, right):\n    return all(a <= b for a, b in zip(left, right, strict=True))\n\n\ndef add(left, right):\n    return tuple(a + b for a, b in zip(left, right, strict=True))\n\n\ndef sub(left, right):\n    return tuple(a - b for a, b in zip(left, right, strict=True))\n\n\ndef scan(allocation, demands, available, *, detect_only):\n    done = [detect_only and not any(row) for row in allocation]\n    order = []\n    work = [available]\n    while True:\n        count = len(order)\n        for pid, required in enumerate(demands):\n            if not done[pid] and leq(required, work[-1]):\n                work.append(add(work[-1], allocation[pid]))\n                order.append(pid)\n                done[pid] = True\n        if count == len(order):\n            return Trace(tuple(order), tuple(i for i, value in enumerate(done) if not value), tuple(work))\n\n\ndef detect(allocation, requests, available):\n    return scan(*state(allocation, requests, available), detect_only=True)\n\n\ndef need(allocation, maximum):\n    if any(not leq(a, m) for a, m in zip(allocation, maximum, strict=True)):\n        raise ValueError('allocation cannot exceed maximum')\n    return tuple(sub(m, a) for a, m in zip(allocation, maximum, strict=True))\n\n\ndef safety(allocation, maximum, available):\n    allocation, maximum, available = state(allocation, maximum, available)\n    return scan(allocation, need(allocation, maximum), available, detect_only=False)\n\n\ndef request(allocation, maximum, available, pid, amounts):\n    allocation, maximum, available = state(allocation, maximum, available)\n    if type(pid) is not int or not 0 <= pid < len(allocation):\n        raise ValueError('unknown process')\n    amounts = vector(amounts, len(available))\n    if not leq(amounts, need(allocation, maximum)[pid]):\n        return Decision('exceeds-need', allocation, available)\n    if not leq(amounts, available):\n        return Decision('unavailable', allocation, available)\n    proposed = allocation[:pid] + (add(allocation[pid], amounts),) + allocation[pid + 1:]\n    balance = sub(available, amounts)\n    trace = safety(proposed, maximum, balance)\n    if trace.blocked:\n        return Decision('unsafe', allocation, available, trace)\n    return Decision('granted', proposed, balance, trace)"
     }
   ]
 }
