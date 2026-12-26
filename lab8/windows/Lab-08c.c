@@ -5,6 +5,10 @@
 
 static BOOL HeapInfo(HANDLE heap)
 {
+    if (!heap) {
+        puts("heap destroyed: no regions");
+        return TRUE;
+    }
     PROCESS_HEAP_ENTRY e = {0};
     SIZE_T committed = 0, uncommitted = 0;
     while (HeapWalk(heap, &e)) {
@@ -68,7 +72,8 @@ int main(int argc, char **argv)
     result = allocated == n || argc == 2 ? 0 : 1;
 done:
     if (!HeapDestroy(heap)) return 1;
-    puts("heap destroyed");
+    heap = NULL;
+    if (!HeapInfo(heap)) return 1;
     pause_at();
     return result;
 }

@@ -20,11 +20,21 @@
     },
     {
       "type": "p",
-      "text": "Цель работы состоит в исследовании размещения кода и данных, изменения защиты страниц и работы распределителей памяти в Windows и Linux. Для моделирования подкачки использованы десять потоков с отдельными таблицами страниц."
+      "text": "Цель работы – получить практические навыки управления памятью в Windows и Linux. Для достижения цели поставлены следующие задачи:"
+    },
+    {
+      "type": "enum",
+      "items": [
+        "исследовать расположение кода, данных и параметров функций в виртуальном адресном пространстве процесса;",
+        "исследовать резервирование, подтверждение, изменение защиты и освобождение страниц памяти;",
+        "исследовать создание, заполнение, освобождение и уничтожение пользовательской кучи;",
+        "выполнить трансляцию виртуального адреса по дампу памяти для варианта 2;",
+        "реализовать многопоточный симулятор виртуальной памяти и подкачки на C++17."
+      ]
     },
     {
       "type": "p",
-      "text": "Измерения выполнены в Windows и Ubuntu под WSL 2. Для сопоставления адресов использованы идентификаторы процессов, поскольку при повторном запуске база образа может измениться. Исходные тексты программ приведены в приложении А."
+      "text": "Эксперименты проведены в Windows 11 x64 и Ubuntu под WSL 2. Для Windows применён MSVC, для Linux – GCC. Программы собраны на C17, симулятор – на C++17. Исходные тексты приведены в приложении А."
     },
     {
       "type": "h1",
@@ -40,18 +50,18 @@
     },
     {
       "type": "p",
-      "text": "Программа вывела адреса двух функций, переменных и параметров main. На время проверки процесс с PID 37916 ожидал ввода. Результат показан на рисунке @рис:fwin64_08a_01."
+      "text": "Программа вывела адреса двух функций, переменных и параметров main. На время проверки процесс с PID 7068 ожидал ввода. Результат показан на рисунке @рис:fwin64_08a_01."
     },
     {
       "type": "figure",
       "file": "скрины/windows/win64_08a_01.png",
       "caption": "Адреса объектов в Windows",
       "label": "fwin64_08a_01",
-      "width_cm": 16
+      "width_cm": 10.2
     },
     {
       "type": "p",
-      "text": "Карта получена командой vmmap64.exe -p 37916 a.mmp. Для каждого адреса выбран наиболее узкий содержащий его диапазон. При пустом поле Details указан тип области. Результат показан на рисунке @рис:fmap_win64_08a_01."
+      "text": "Карта получена командой vmmap64.exe -p 7068 actual.mmp и открыта в VMMap. Для каждого адреса выбран содержащий его диапазон. Результат показан на рисунке @рис:fmap_win64_08a_01."
     },
     {
       "type": "figure",
@@ -76,62 +86,62 @@
       "rows": [
         [
           "function",
-          "7FF75BF71000",
+          "00007FF782DC1000",
           ".text"
         ],
         [
           "main",
-          "7FF75BF71010",
+          "00007FF782DC1010",
           ".text"
         ],
         [
           "global_init",
-          "7FF75BF93000",
+          "00007FF782DE3000",
           ".data"
         ],
         [
           "global_zero",
-          "7FF75BF94CD8",
+          "00007FF782DE4728",
           ".data"
         ],
         [
           "global_static_init",
-          "7FF75BF93004",
+          "00007FF782DE3004",
           ".data"
         ],
         [
           "global_static_zero",
-          "7FF75BF93C30",
+          "00007FF782DE3C20",
           ".data"
         ],
         [
           "local_init",
-          "DBE3D9FCC0",
+          "000000EF832FFBB0",
           "Thread Stack"
         ],
         [
           "local_uninit",
-          "DBE3D9FCC4",
+          "000000EF832FFBB4",
           "Thread Stack"
         ],
         [
           "local_static_init",
-          "7FF75BF93008",
+          "00007FF782DE3008",
           ".data"
         ],
         [
           "local_static_zero",
-          "7FF75BF93C34",
+          "00007FF782DE3C24",
           ".data"
         ],
         [
           "argc",
-          "DBE3D9FCE0",
+          "000000EF832FFBD0",
           "Thread Stack"
         ],
         [
           "argv",
-          "DBE3D9FCE8",
+          "000000EF832FFBD8",
           "Thread Stack"
         ]
       ]
@@ -150,7 +160,7 @@
     },
     {
       "type": "p",
-      "text": "Программа вывела адреса двух функций, переменных и параметров main. На время проверки процесс с PID 329 ожидал ввода. Результат показан на рисунке @рис:flinux_08a_01."
+      "text": "Процесс с PID 5278 вывел адреса двух функций, переменных и параметров main и ожидал ввода. Результат, pmap, AWK и objdump показаны на рисунке @рис:flinux_08a_01."
     },
     {
       "type": "figure",
@@ -161,7 +171,7 @@
     },
     {
       "type": "p",
-      "text": "По выводу pmap -X 329 определено начало образа 0x5F11D4260000. Параметр --adjust-vma утилиты objdump добавил эту базу к адресам секций ELF. Границы стека получены из строки [stack]."
+      "text": "По выводу pmap -X 5278 определено начало образа 0x5F73046EA000. Параметр --adjust-vma утилиты objdump добавил эту базу к адресам секций ELF. Границы стека получены из строки [stack]."
     },
     {
       "type": "p",
@@ -179,62 +189,62 @@
       "rows": [
         [
           "function",
-          "5F11D42611E9",
+          "5F73046EB1E9",
           ".text"
         ],
         [
           "main",
-          "5F11D42611F4",
+          "5F73046EB1F4",
           ".text"
         ],
         [
           "global_init",
-          "5F11D4264010",
+          "5F73046EE010",
           ".data"
         ],
         [
           "global_zero",
-          "5F11D426402C",
+          "5F73046EE02C",
           ".bss"
         ],
         [
           "global_static_init",
-          "5F11D4264014",
+          "5F73046EE014",
           ".data"
         ],
         [
           "global_static_zero",
-          "5F11D4264030",
+          "5F73046EE030",
           ".bss"
         ],
         [
           "local_init",
-          "7FFF4F7B0BF0",
+          "7FFD08A0E670",
           "[stack]"
         ],
         [
           "local_zero",
-          "7FFF4F7B0BF4",
+          "7FFD08A0E674",
           "[stack]"
         ],
         [
           "local_static_init",
-          "5F11D4264018",
+          "5F73046EE018",
           ".data"
         ],
         [
           "local_static_zero",
-          "5F11D4264034",
+          "5F73046EE034",
           ".bss"
         ],
         [
           "argc",
-          "7FFF4F7B0BEC",
+          "7FFD08A0E66C",
           "[stack]"
         ],
         [
           "argv",
-          "7FFF4F7B0BE0",
+          "7FFD08A0E660",
           "[stack]"
         ]
       ]
@@ -265,7 +275,7 @@
     },
     {
       "type": "p",
-      "text": "GetSystemInfo вернула размер страницы 4096 байт. Диапазон из 256 страниц начинается с 0x1F3F33D0000, верхние 128 страниц с 0x1F3F3450000. В VMMap измерены Commit и Private WS процесса с PID 34884."
+      "text": "GetSystemInfo вернула размер страницы 4096 байт. Диапазон из 256 страниц начинается с 0x1FB71100000, верхние 128 страниц с 0x1FB71180000. В VMMap измерены Commit и Private WS процесса с PID 16504. Снимки состояния получены на каждой паузе, затем открыты в VMMap."
     },
     {
       "type": "p",
@@ -368,14 +378,7 @@
     },
     {
       "type": "p",
-      "text": "Для исследуемой области объём Commit составил 0 КиБ, частная часть рабочего набора составила 0 КиБ. Результат показан на рисунке @рис:fmap_win64_08b_05."
-    },
-    {
-      "type": "figure",
-      "file": "скрины/windows/map_win64_08b_05.png",
-      "caption": "VMMap после этапа 5",
-      "label": "fmap_win64_08b_05",
-      "width_cm": 16
+      "text": "Для исследуемой области объём Commit составил 0 КиБ, частная часть рабочего набора составила 0 КиБ. Отображение совпало с состоянием на рисунке @рис:fmap_win64_08b_01."
     },
     {
       "type": "p",
@@ -522,7 +525,7 @@
     },
     {
       "type": "p",
-      "text": "Для PID 327 отслеживались адреса 0x785C87A4C000 и 0x785C87ACC000. В выводе pmap -X отобраны строки, содержащие начало каждой половины."
+      "text": "Для PID 5319 отслеживались адреса 0x731FD4F00000 и 0x731FD4F80000. В выводе pmap -X и AWK отобраны строки, содержащие начало каждой половины."
     },
     {
       "type": "p",
@@ -537,7 +540,7 @@
     },
     {
       "type": "p",
-      "text": "После mprotect верхняя половина вошла в диапазон размером 524 КиБ с RSS 8 КиБ. Диапазон включает 12 КиБ за границей массива. Результат показан на рисунке @рис:flinux_08b_02."
+      "text": "После mprotect верхняя половина образовала отдельный диапазон размером 512 КиБ с RSS 0 КиБ. Результат показан на рисунке @рис:flinux_08b_02."
     },
     {
       "type": "figure",
@@ -548,7 +551,7 @@
     },
     {
       "type": "p",
-      "text": "После заполнения RSS того же диапазона вырос до 520 КиБ. Разность 520 и 8 КиБ совпадает с размером записанных данных. Результат показан на рисунке @рис:flinux_08b_03."
+      "text": "После заполнения RSS того же диапазона вырос до 512 КиБ. Результат показан на рисунке @рис:flinux_08b_03."
     },
     {
       "type": "figure",
@@ -559,7 +562,7 @@
     },
     {
       "type": "p",
-      "text": "При защите r--p выделилась отдельная строка размером 512 КиБ. Программа проверила первый и последний элементы. Результат показан на рисунке @рис:flinux_08b_04."
+      "text": "При защите r--p отдельная строка сохранила размер и RSS 512 КиБ. Результат показан на рисунке @рис:flinux_08b_04."
     },
     {
       "type": "figure",
@@ -592,7 +595,7 @@
     },
     {
       "type": "p",
-      "text": "Изменение границ строк pmap объясняет, почему для оценки объёма записанного массива использована разность RSS на этапах 2 и 3."
+      "text": "В этом запуске диапазон верхней половины выделен отдельной строкой pmap; изменение RSS с 0 до 512 КиБ подтверждает запись во все 128 страниц."
     },
     {
       "type": "h2",
@@ -623,7 +626,7 @@
       "file": "скрины/windows/win64_08c_01.png",
       "caption": "Куча после HeapCreate",
       "label": "fwin64_08c_01",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -634,7 +637,7 @@
       "file": "скрины/windows/win64_08c_02.png",
       "caption": "Состояние кучи после запроса № 1",
       "label": "fwin64_08c_02",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -645,7 +648,7 @@
       "file": "скрины/windows/win64_08c_03.png",
       "caption": "Состояние кучи после запроса № 2",
       "label": "fwin64_08c_03",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -656,7 +659,7 @@
       "file": "скрины/windows/win64_08c_04.png",
       "caption": "Состояние кучи после запроса № 3",
       "label": "fwin64_08c_04",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -667,7 +670,7 @@
       "file": "скрины/windows/win64_08c_05.png",
       "caption": "Состояние кучи после запроса № 4",
       "label": "fwin64_08c_05",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -678,7 +681,7 @@
       "file": "скрины/windows/win64_08c_06.png",
       "caption": "Состояние кучи после запроса № 5",
       "label": "fwin64_08c_06",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -689,7 +692,7 @@
       "file": "скрины/windows/win64_08c_07.png",
       "caption": "Состояние кучи после запроса № 6",
       "label": "fwin64_08c_07",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -700,7 +703,7 @@
       "file": "скрины/windows/win64_08c_08.png",
       "caption": "Состояние кучи после запроса № 7",
       "label": "fwin64_08c_08",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -711,7 +714,7 @@
       "file": "скрины/windows/win64_08c_09.png",
       "caption": "Состояние кучи после запроса № 8",
       "label": "fwin64_08c_09",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -722,7 +725,7 @@
       "file": "скрины/windows/win64_08c_10.png",
       "caption": "Состояние кучи после запроса № 9",
       "label": "fwin64_08c_10",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -733,7 +736,7 @@
       "file": "скрины/windows/win64_08c_11.png",
       "caption": "Состояние кучи после запроса № 10",
       "label": "fwin64_08c_11",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -744,7 +747,7 @@
       "file": "скрины/windows/win64_08c_12.png",
       "caption": "Заполнение десяти блоков",
       "label": "fwin64_08c_12",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -755,18 +758,18 @@
       "file": "скрины/windows/win64_08c_13.png",
       "caption": "Куча после HeapFree",
       "label": "fwin64_08c_13",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
-      "text": "HeapDestroy завершился успешно. Дескриптор кучи больше не используется. Результат показан на рисунке @рис:fwin64_08c_14."
+      "text": "HeapDestroy завершился успешно. Дескриптор обнулён, повторный вызов HeapInfo выводит отсутствие областей. Результат показан на рисунке @рис:fwin64_08c_14."
     },
     {
       "type": "figure",
       "file": "скрины/windows/win64_08c_14.png",
       "caption": "Уничтожение частной кучи",
       "label": "fwin64_08c_14",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -778,14 +781,14 @@
     },
     {
       "type": "p",
-      "text": "Для PID 35728 запланированы пять запросов по 1048576 байт при прежнем ограничении кучи. Результат показан на рисунке @рис:fwin64_08c_alt_01."
+      "text": "Для PID 14028 запланированы пять запросов по 1048576 байт при прежнем ограничении кучи. Результат показан на рисунке @рис:fwin64_08c_alt_01."
     },
     {
       "type": "figure",
       "file": "скрины/windows/win64_08c_alt_01.png",
       "caption": "Исходные параметры альтернативного запуска",
       "label": "fwin64_08c_alt_01",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -796,7 +799,7 @@
       "file": "скрины/windows/win64_08c_alt_02.png",
       "caption": "Отказ первого запроса",
       "label": "fwin64_08c_alt_02",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -807,7 +810,7 @@
       "file": "скрины/windows/win64_08c_alt_03.png",
       "caption": "Число заполненных блоков",
       "label": "fwin64_08c_alt_03",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -818,7 +821,7 @@
       "file": "скрины/windows/win64_08c_alt_04.png",
       "caption": "Обход кучи после отказа",
       "label": "fwin64_08c_alt_04",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -829,7 +832,7 @@
       "file": "скрины/windows/win64_08c_alt_05.png",
       "caption": "Завершение альтернативного запуска",
       "label": "fwin64_08c_alt_05",
-      "width_cm": 16
+      "width_cm": 12.3
     },
     {
       "type": "p",
@@ -845,12 +848,12 @@
     },
     {
       "type": "p",
-      "text": "Десять блоков процесса 392 находятся в двух отображениях с суммарным RSS 48 КиБ. Результат показан на рисунке @рис:flinux_08c_01."
+      "text": "Процесс с PID 5722 создал отдельный obstack. Десять блоков по 512 КиБ находятся в двух отображениях с суммарным RSS 48 КиБ. Результат показан на рисунке @рис:flinux_08c_01."
     },
     {
       "type": "figure",
       "file": "скрины/linux/linux_08c_01.png",
-      "caption": "Адреса блоков malloc",
+      "caption": "Блоки отдельной области obstack",
       "label": "flinux_08c_01",
       "width_cm": 16
     },
@@ -867,29 +870,29 @@
     },
     {
       "type": "p",
-      "text": "После освобождения блоков их адреса исчезли из отображений. Область [heap] сохранила размер 136 КиБ. Результат показан на рисунке @рис:flinux_08c_03."
+      "text": "После освобождения объектов в обратном порядке остался служебный фрагмент obstack: 524403 байта по obstack_memory_used. Pmap показывает оставшееся отображение размером 528 КиБ с RSS 524 КиБ. Результат показан на рисунке @рис:flinux_08c_03."
     },
     {
       "type": "figure",
       "file": "скрины/linux/linux_08c_03.png",
-      "caption": "Возврат памяти через free",
+      "caption": "Возврат объектов obstack",
       "label": "flinux_08c_03",
       "width_cm": 16
     },
     {
       "type": "p",
-      "text": "Функция malloc_trim вернула 1. Размер [heap] сократился до 12 КиБ при прежнем RSS 12 КиБ. Результат показан на рисунке @рис:flinux_08c_04."
+      "text": "Вызов obstack_free(&heap, NULL) уничтожил отдельную область распределителя. Ни один адрес десяти блоков больше не попадает в отображения pmap. Результат показан на рисунке @рис:flinux_08c_04."
     },
     {
       "type": "figure",
       "file": "скрины/linux/linux_08c_04.png",
-      "caption": "Сокращение области heap",
+      "caption": "Состояние после уничтожения obstack",
       "label": "flinux_08c_04",
       "width_cm": 16
     },
     {
       "type": "p",
-      "text": "Вызов malloc_trim возвращает доступные страницы системе. Оставшаяся куча процесса существует до выхода программы."
+      "text": "Служебная куча libc остаётся частью процесса, но частная область obstack явно уничтожена до выхода процесса."
     },
     {
       "type": "h2",
@@ -947,19 +950,19 @@
     },
     {
       "type": "p",
-      "text": "В листинге @лист:s7 приведён исходный текст программы simulator/lab08.py."
+      "text": "В листинге @лист:s7 приведён исходный текст программы simulator/Lab-08d.cpp на C++17."
     },
     {
       "type": "p",
-      "text": "Размер страницы равен 32 элементам. Частное от деления адреса на 32 задаёт номер страницы, остаток задаёт смещение. По таблице активного потока определяется кадр. Если страница находится в подкачке, выполняется перенос. При отсутствии свободных кадров алгоритм LRU выбирает страницу с наиболее давним обращением."
+      "text": "Размер страницы равен 32 элементам. Частное от деления адреса на 32 задаёт номер страницы, остаток задаёт смещение. По таблице активного потока определяется кадр или место подкачки. При отсутствии свободных кадров алгоритм LRU выбирает страницу с наиболее давним обращением."
     },
     {
       "type": "p",
-      "text": "Планировщик случайно выбирает один из десяти потоков и ожидает окончания его цикла. На запрос выделяется от 64 до 128 элементов, при освобождении возвращается от 32 до 64 в пределах доступного объёма. Задержки доступа к памяти и подкачке составляют 30–40 и 300–400 мс. Оставшаяся часть секунды отводится на ожидание."
+      "text": "Десять потоков std::thread получают секундные кванты через mutex и condition_variable. Планировщик псевдослучайно выбирает активный поток. Запрашивается от 64 до 128 элементов, при освобождении возвращается от 32 до 64. Задержки доступа к ОЗУ и подкачке составляют 30–40 и 300–400 мс."
     },
     {
       "type": "p",
-      "text": "В начале опыта с параметром --seed 42 заняты все 1024 элемента ОЗУ и 1376 элементов подкачки. Результат показан на рисунке @рис:fstats_0."
+      "text": "Программа запущена без аргументов с фиксированным seed 5925. В начале заняты 1024 элемента ОЗУ и 1376 элементов подкачки. Результат показан на рисунке @рис:fstats_0."
     },
     {
       "type": "figure",
@@ -970,7 +973,7 @@
     },
     {
       "type": "p",
-      "text": "После десяти циклов зарегистрированы два промаха. Обмен занял 0,705 с. Результат показан на рисунке @рис:fstats_10."
+      "text": "После десяти циклов зарегистрированы три промаха и четыре переноса. Суммарная заданная задержка обмена 1,402 с. Результат показан на рисунке @рис:fstats_10."
     },
     {
       "type": "figure",
@@ -981,7 +984,7 @@
     },
     {
       "type": "p",
-      "text": "После двадцати циклов заняты 320 элементов ОЗУ и 256 элементов подкачки. Число промахов достигло четырёх. Результат показан на рисунке @рис:fstats_20."
+      "text": "После двадцати циклов заняты 928 элементов ОЗУ и 800 элементов подкачки. Число промахов достигло шести. Результат показан на рисунке @рис:fstats_20."
     },
     {
       "type": "figure",
@@ -992,18 +995,29 @@
     },
     {
       "type": "p",
-      "text": "За 26,009 с выполнено 26 циклов. Зарегистрировано пять промахов и пять переносов. Суммарная заданная задержка обмена составила 1,652 с. Результат показан на рисунке @рис:fstats_26."
+      "text": "После 30 циклов заняты 1024 элемента ОЗУ и 576 элементов подкачки; зарегистрировано 11 промахов и 15 переносов. Результат показан на рисунке @рис:fstats_30."
     },
     {
       "type": "figure",
-      "file": "скрины/simulator/stats_26.png",
-      "caption": "Состояние потоков после 26 циклов",
-      "label": "fstats_26",
+      "file": "скрины/simulator/stats_30.png",
+      "caption": "Состояние потоков после 30 циклов",
+      "label": "fstats_30",
       "width_cm": 16
     },
     {
       "type": "p",
-      "text": "К моменту завершения последнего потока оба счётчика занятой памяти равны нулю. Значение времени обмена учитывает заданные задержки модели."
+      "text": "За 35 секунд завершены 35 циклов, зарегистрированы 12 промахов, 12 загрузок и 5 вытеснений. Задержка обмена 5,928 с; все десять потоков завершены, ОЗУ и подкачка освобождены, проверка карты прошла. Результат показан на рисунке @рис:fstats_35."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/simulator/stats_35.png",
+      "caption": "Итоговое состояние после 35 циклов",
+      "label": "fstats_35",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "Итоговые счётчики подтверждают возвращение всех кадров и мест подкачки. Программа проверила 25 обращений к данным, в том числе восстановление одной ранее изменённой страницы."
     },
     {
       "type": "h2",
@@ -1050,18 +1064,17 @@
     {
       "label": "s5",
       "title": "windows/Lab-08c.c",
-      "code": "#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n#include <windows.h>\n\nstatic BOOL HeapInfo(HANDLE heap)\n{\n    PROCESS_HEAP_ENTRY e = {0};\n    SIZE_T committed = 0, uncommitted = 0;\n    while (HeapWalk(heap, &e)) {\n        if (e.wFlags & PROCESS_HEAP_REGION) {\n            committed += e.Region.dwCommittedSize;\n            uncommitted += e.Region.dwUnCommittedSize;\n        }\n        const char *type = e.wFlags & PROCESS_HEAP_REGION ? \"region\" :\n            e.wFlags & PROCESS_HEAP_ENTRY_BUSY ? \"busy\" :\n            e.wFlags & PROCESS_HEAP_UNCOMMITTED_RANGE ? \"uncommitted\" : \"free\";\n        printf(\"%p bytes=%lu %s\\n\", e.lpData, e.cbData, type);\n    }\n    DWORD error = GetLastError();\n    if (error != ERROR_NO_MORE_ITEMS) {\n        fprintf(stderr, \"HeapWalk failed: %lu\\n\", error);\n        return FALSE;\n    }\n    printf(\"total=%zu committed=%zu uncommitted=%zu\\n\", committed + uncommitted, committed, uncommitted);\n    return TRUE;\n}\n\nstatic void pause_at(void)\n{\n    puts(\"Press Enter to continue.\");\n    fflush(stdout);\n    (void)getchar();\n}\n\nint main(int argc, char **argv)\n{\n    if (argc > 2 || (argc == 2 && strcmp(argv[1], \"--alternate\") != 0)) return 2;\n    unsigned n = argc == 2 ? 5 : 10;\n    SIZE_T bytes = argc == 2 ? 1048576 : 524288;\n    HANDLE heap = HeapCreate(0, 1048576, 8388608);\n    if (!heap) return 1;\n    uint32_t *blocks[10] = {0};\n    int result = 1;\n    printf(\"PID=%lu blocks=%u bytes=%zu\\n\", GetCurrentProcessId(), n, bytes);\n    if (!HeapInfo(heap)) goto done;\n    pause_at();\n    unsigned allocated = 0;\n    for (; allocated < n; ++allocated) {\n        blocks[allocated] = HeapAlloc(heap, 0, bytes);\n        printf(\"allocation %u: %p\\n\", allocated + 1, (void *)blocks[allocated]);\n        if (!HeapInfo(heap)) goto done;\n        pause_at();\n        if (!blocks[allocated]) break;\n    }\n    SIZE_T words = bytes / sizeof(uint32_t);\n    for (unsigned i = 0; i < allocated; ++i) {\n        volatile uint32_t *block = blocks[i];\n        for (SIZE_T j = 0; j < words; ++j) block[j] = (uint32_t)j;\n    }\n    printf(\"filled=%u of %u\\n\", allocated, n);\n    pause_at();\n    for (unsigned i = 0; i < allocated; ++i) {\n        if (!HeapFree(heap, 0, blocks[i])) goto done;\n    }\n    if (!HeapInfo(heap)) goto done;\n    pause_at();\n    result = allocated == n || argc == 2 ? 0 : 1;\ndone:\n    if (!HeapDestroy(heap)) return 1;\n    puts(\"heap destroyed\");\n    pause_at();\n    return result;\n}\n"
+      "code": "#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n#include <windows.h>\n\nstatic BOOL HeapInfo(HANDLE heap)\n{\n    if (!heap) {\n        puts(\"heap destroyed: no regions\");\n        return TRUE;\n    }\n    PROCESS_HEAP_ENTRY e = {0};\n    SIZE_T committed = 0, uncommitted = 0;\n    while (HeapWalk(heap, &e)) {\n        if (e.wFlags & PROCESS_HEAP_REGION) {\n            committed += e.Region.dwCommittedSize;\n            uncommitted += e.Region.dwUnCommittedSize;\n        }\n        const char *type = e.wFlags & PROCESS_HEAP_REGION ? \"region\" :\n            e.wFlags & PROCESS_HEAP_ENTRY_BUSY ? \"busy\" :\n            e.wFlags & PROCESS_HEAP_UNCOMMITTED_RANGE ? \"uncommitted\" : \"free\";\n        printf(\"%p bytes=%lu %s\\n\", e.lpData, e.cbData, type);\n    }\n    DWORD error = GetLastError();\n    if (error != ERROR_NO_MORE_ITEMS) {\n        fprintf(stderr, \"HeapWalk failed: %lu\\n\", error);\n        return FALSE;\n    }\n    printf(\"total=%zu committed=%zu uncommitted=%zu\\n\", committed + uncommitted, committed, uncommitted);\n    return TRUE;\n}\n\nstatic void pause_at(void)\n{\n    puts(\"Press Enter to continue.\");\n    fflush(stdout);\n    (void)getchar();\n}\n\nint main(int argc, char **argv)\n{\n    if (argc > 2 || (argc == 2 && strcmp(argv[1], \"--alternate\") != 0)) return 2;\n    unsigned n = argc == 2 ? 5 : 10;\n    SIZE_T bytes = argc == 2 ? 1048576 : 524288;\n    HANDLE heap = HeapCreate(0, 1048576, 8388608);\n    if (!heap) return 1;\n    uint32_t *blocks[10] = {0};\n    int result = 1;\n    printf(\"PID=%lu blocks=%u bytes=%zu\\n\", GetCurrentProcessId(), n, bytes);\n    if (!HeapInfo(heap)) goto done;\n    pause_at();\n    unsigned allocated = 0;\n    for (; allocated < n; ++allocated) {\n        blocks[allocated] = HeapAlloc(heap, 0, bytes);\n        printf(\"allocation %u: %p\\n\", allocated + 1, (void *)blocks[allocated]);\n        if (!HeapInfo(heap)) goto done;\n        pause_at();\n        if (!blocks[allocated]) break;\n    }\n    SIZE_T words = bytes / sizeof(uint32_t);\n    for (unsigned i = 0; i < allocated; ++i) {\n        volatile uint32_t *block = blocks[i];\n        for (SIZE_T j = 0; j < words; ++j) block[j] = (uint32_t)j;\n    }\n    printf(\"filled=%u of %u\\n\", allocated, n);\n    pause_at();\n    for (unsigned i = 0; i < allocated; ++i) {\n        if (!HeapFree(heap, 0, blocks[i])) goto done;\n    }\n    if (!HeapInfo(heap)) goto done;\n    pause_at();\n    result = allocated == n || argc == 2 ? 0 : 1;\ndone:\n    if (!HeapDestroy(heap)) return 1;\n    heap = NULL;\n    if (!HeapInfo(heap)) return 1;\n    pause_at();\n    return result;\n}\n"
     },
     {
       "label": "s6",
       "title": "linux/Lab-08c.c",
-      "code": "#define _DEFAULT_SOURCE\n#include <malloc.h>\n#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n\nstatic void pause_at(const char *stage)\n{\n    puts(stage);\n    fflush(stdout);\n    (void)getchar();\n}\n\nint main(void)\n{\n    enum { BLOCKS = 10, BYTES = 512 * 1024 };\n    uint32_t *blocks[BLOCKS] = {0};\n    const size_t count = BYTES / sizeof(uint32_t);\n    printf(\"PID=%ld\\n\", (long)getpid());\n    for (size_t i = 0; i < BLOCKS; ++i) {\n        blocks[i] = malloc(BYTES);\n        if (!blocks[i]) {\n            perror(\"malloc\");\n            while (i > 0) free(blocks[--i]);\n            return EXIT_FAILURE;\n        }\n        printf(\"block[%zu]=%p bytes=%d\\n\", i, (void *)blocks[i], BYTES);\n    }\n    pause_at(\"1 allocated\");\n    for (size_t i = 0; i < BLOCKS; ++i) {\n        volatile uint32_t *block = blocks[i];\n        for (size_t j = 0; j < count; ++j) block[j] = (uint32_t)j;\n    }\n    printf(\"first=%u last=%u\\n\", (unsigned)blocks[0][0], (unsigned)blocks[BLOCKS - 1][count - 1]);\n    pause_at(\"2 filled\");\n    for (size_t i = 0; i < BLOCKS; ++i) free(blocks[i]);\n    pause_at(\"3 freed\");\n    printf(\"malloc_trim=%d\\n\", malloc_trim(0));\n    pause_at(\"4 trimmed; process exit releases the remaining heap\");\n    return EXIT_SUCCESS;\n}\n"
+      "code": "#define _DEFAULT_SOURCE\n#include <obstack.h>\n#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n\n#define obstack_chunk_alloc malloc\n#define obstack_chunk_free free\n\nstatic void pause_at(const char *stage)\n{\n    puts(stage);\n    fflush(stdout);\n    (void)getchar();\n}\n\nint main(void)\n{\n    enum { BLOCKS = 10, BYTES = 512 * 1024 };\n    uint32_t *blocks[BLOCKS] = {0};\n    const size_t count = BYTES / sizeof(uint32_t);\n    struct obstack heap;\n    obstack_init(&heap);\n    printf(\"PID=%ld heap=%p\\n\", (long)getpid(), (void *)heap.chunk);\n    for (size_t i = 0; i < BLOCKS; ++i) {\n        blocks[i] = obstack_alloc(&heap, BYTES);\n        printf(\"block[%zu]=%p bytes=%d\\n\", i, (void *)blocks[i], BYTES);\n    }\n    pause_at(\"1 allocated\");\n    for (size_t i = 0; i < BLOCKS; ++i) {\n        volatile uint32_t *block = blocks[i];\n        for (size_t j = 0; j < count; ++j) block[j] = (uint32_t)j;\n    }\n    printf(\"first=%u last=%u\\n\", (unsigned)blocks[0][0], (unsigned)blocks[BLOCKS - 1][count - 1]);\n    pause_at(\"2 filled\");\n    for (size_t i = BLOCKS; i > 0; --i) obstack_free(&heap, blocks[i - 1]);\n    printf(\"remaining storage=%zu bytes\\n\", (size_t)obstack_memory_used(&heap));\n    pause_at(\"3 freed\");\n    obstack_free(&heap, NULL);\n    pause_at(\"4 private heap destroyed\");\n    return EXIT_SUCCESS;\n}\n"
     },
     {
       "label": "s7",
-      "title": "simulator/lab08.py",
-      "code": "import argparse\nimport random\nimport threading\nimport time\nfrom collections import Counter, OrderedDict\n\n\nclass Memory:\n    page = 32\n\n    def __init__(self, rng, scale):\n        self.ram = [0] * 1024\n        self.swap = [0] * 2048\n        self.tables = [{} for _ in range(10)]\n        self.resident = OrderedDict()\n        self.free_ram = list(reversed(range(32)))\n        self.free_swap = list(reversed(range(64)))\n        self.rng, self.scale = rng, scale\n        self.faults = self.transfers = 0\n        self.swap_time = 0.0\n\n    def delay(self, low, high):\n        seconds = self.rng.uniform(low, high)\n        time.sleep(seconds * self.scale)\n        return seconds\n\n    def transfer(self):\n        self.transfers += 1\n        self.swap_time += self.delay(.300, .400)\n\n    def frame(self, key):\n        tid, vpn = key\n        table = self.tables[tid]\n        if vpn in table and table[vpn][0] == 'ram':\n            self.resident.move_to_end(key)\n            return table[vpn][1]\n        saved = None\n        if vpn in table:\n            self.faults += 1\n            slot = table[vpn][1]\n            saved = self.swap[slot * 32:(slot + 1) * 32]\n            self.free_swap.append(slot)\n            self.transfer()\n        if self.free_ram:\n            frame = self.free_ram.pop()\n        else:\n            victim, frame = self.resident.popitem(last=False)\n            slot = self.free_swap.pop()\n            self.swap[slot * 32:(slot + 1) * 32] = self.ram[frame * 32:(frame + 1) * 32]\n            self.tables[victim[0]][victim[1]] = ('swap', slot)\n            self.transfer()\n        self.ram[frame * 32:(frame + 1) * 32] = saved if saved is not None else [0] * 32\n        table[vpn] = ('ram', frame)\n        self.resident[key] = frame\n        return frame\n\n    def resize(self, tid, old, size):\n        table = self.tables[tid]\n        need = (size + 31) // 32\n        if sum(map(len, self.tables)) - len(table) + need > 96:\n            return old\n        for vpn in range(len(table) - 1, need - 1, -1):\n            where, index = table.pop(vpn)\n            if where == 'ram':\n                del self.resident[tid, vpn]\n                self.free_ram.append(index)\n            else:\n                self.free_swap.append(index)\n        # Reserve backing without fetching or writing physical memory yet.\n        for vpn in range(len(table), need):\n            if self.free_ram:\n                self.frame((tid, vpn))\n            else:\n                slot = self.free_swap.pop()\n                self.swap[slot * 32:(slot + 1) * 32] = [0] * 32\n                table[vpn] = ('swap', slot)\n        return size\n\n    def access(self, tid, address, size, value=None):\n        if not 0 <= address < size <= 1024:\n            raise IndexError(address)\n        vpn, offset = divmod(address, 32)\n        physical = 32 * self.frame((tid, vpn)) + offset\n        self.delay(.030, .040)\n        if value is not None:\n            self.ram[physical] = value\n        return self.ram[physical]\n\n\ndef run(seed, scale):\n    rng = random.Random(seed)\n    mem = Memory(rng, scale)\n    sizes = [mem.resize(i, 0, 144 + 17 * i) for i in range(10)]\n    live = list(range(10))\n    expected = [{} for _ in live]\n    gates = [threading.Event() for _ in live]\n    finished = threading.Event()\n    stopping = threading.Event()\n    done = [False] * 10\n    errors = []\n    counts = Counter()\n    faults = Counter()\n    io_time = [0.0] * len(live)\n    runtime = [0.0] * len(live)\n\n    def worker(tid):\n        while True:\n            gates[tid].wait()\n            gates[tid].clear()\n            if stopping.is_set():\n                return\n            start = time.monotonic()\n            before = mem.faults, mem.swap_time\n            try:\n                old = sizes[tid]\n                action = rng.randrange(100)\n                if action < 40:\n                    sizes[tid] = mem.resize(tid, old, min(1024, old + rng.randint(64, 128)))\n                    counts['allocate' if sizes[tid] > old else 'denied'] += 1\n                elif action < 80:\n                    sizes[tid] = mem.resize(tid, old, max(0, old - rng.randint(32, 64)))\n                    expected[tid] = {k: v for k, v in expected[tid].items() if k < sizes[tid]}\n                    counts['free'] += 1\n                else:\n                    sizes[tid] = mem.resize(tid, old, 0)\n                    done[tid] = True\n                    counts['exit'] += 1\n                size = sizes[tid]\n                if size:\n                    saved = expected[tid]\n                    address = rng.choice(list(saved)) if saved and rng.random() < .5 else rng.randrange(size)\n                    if address in saved:\n                        if mem.access(tid, address, size) != saved[address]:\n                            raise RuntimeError('page contents changed')\n                    else:\n                        saved[address] = rng.randrange(1, 1000000)\n                        mem.access(tid, address, size, saved[address])\n            except Exception as exc:\n                errors.append(exc)\n                done[tid] = True\n            finally:\n                time.sleep(max(0, scale - (time.monotonic() - start)))\n                faults[tid] += mem.faults - before[0]\n                io_time[tid] += mem.swap_time - before[1]\n                runtime[tid] += time.monotonic() - start\n                finished.set()\n            if done[tid]:\n                return\n\n    workers = [threading.Thread(target=worker, args=(i,)) for i in live]\n    for t in workers:\n        t.start()\n    start = time.monotonic()\n    cycles = 0\n    next_report = start + 10\n\n    def stats(label):\n        print(f'{label} t={time.monotonic()-start:.3f}s cycles={cycles} '\n              f'ram={(32-len(mem.free_ram))*32}/1024 swap={(64-len(mem.free_swap))*32}/2048 '\n              f'faults={mem.faults} transfers={mem.transfers} simulated_io={mem.swap_time:.3f}s', flush=True)\n        print('ID   state   requested   RAM   swap   faults   active_s   io_s')\n        for i, table in enumerate(mem.tables):\n            ram = sum(place == 'ram' for place, _ in table.values())\n            swap = len(table) - ram\n            state = 'done' if done[i] else 'live'\n            print(f'T{i}   {state}    {sizes[i]:8}  {ram*32:4}   {swap*32:4}'\n                  f'   {faults[i]:6}   {runtime[i]:8.3f}   {io_time[i]:.3f}', flush=True)\n\n    print(f'seed={seed} scale={scale} threads=10 sizes={sizes}', flush=True)\n    stats('initial')\n    try:\n        while live:\n            tid = rng.choice(live)\n            finished.clear()\n            gates[tid].set()\n            finished.wait()\n            if errors:\n                raise errors[0]\n            if done[tid]:\n                live.remove(tid)\n            cycles += 1\n            if (scale == 0 and cycles % 10 == 0) or (scale != 0 and time.monotonic() >= next_report):\n                stats('periodic')\n                next_report += 10\n    finally:\n        stopping.set()\n        for gate in gates:\n            gate.set()\n        for t in workers:\n            t.join()\n    stats('final')\n    print(dict(counts), flush=True)\n\n\nif __name__ == '__main__':\n    parser = argparse.ArgumentParser()\n    parser.add_argument('--seed', type=int, default=42)\n    parser.add_argument('--fast', action='store_true', help='omit real delays for verification')\n    args = parser.parse_args()\n    run(args.seed, 0 if args.fast else 1)\n"
+      "title": "simulator/Lab-08d.cpp",
+      "code": "#include <algorithm>\n#include <array>\n#include <chrono>\n#include <condition_variable>\n#include <cstdio>\n#include <exception>\n#include <iterator>\n#include <map>\n#include <mutex>\n#include <random>\n#include <stdexcept>\n#include <thread>\n\nnamespace {\nusing Clock = std::chrono::steady_clock;\nusing namespace std::chrono_literals;\n\nconstexpr int ThreadCount = 10;\nconstexpr int VirtualSize = 1024;\nconstexpr int RamSize = 1024;\nconstexpr int SwapSize = 2048;\nconstexpr int PageSize = 32;\nconstexpr int Pages = VirtualSize / PageSize;\nconstexpr int Frames = RamSize / PageSize;\nconstexpr int Slots = SwapSize / PageSize;\n// This fixed seed exercises eviction and later reads back a modified page.\nconstexpr unsigned Seed = 5925;\n\nint draw(std::mt19937& rng, int low, int high) {\n    return std::uniform_int_distribution<int>(low, high)(rng);\n}\n\n// A nonzero pattern lets the first read check a page, even straight from swap.\nint initial_value(int id, int address) { return 1 + id * VirtualSize + address; }\nint page_count(int size) { return (size + PageSize - 1) / PageSize; }\n\nstruct Entry {\n    int index = -1;\n    bool swapped = false;\n};\n\nstruct Stats {\n    int turns = 0, misses = 0, swapIn = 0, swapOut = 0, swapMs = 0;\n    int checked = 0, restored = 0;\n};\n\nstruct Process {\n    std::array<Entry, Pages> table{};\n    std::map<int, int> written;  // Oracle for touched addresses, not part of simulated memory.\n    Stats stats;\n    int size = 0;\n    bool done = false;\n};\n\nstruct Access {\n    int previous;\n    bool miss;\n};\n\nstruct Memory {\n    std::array<int, RamSize> ram{};\n    std::array<int, SwapSize> swap{};\n    std::array<Process, ThreadCount> threads{}; // Separate page tables, as allowed by the handout.\n    std::array<int, Frames> frameOwner{};\n    std::array<int, Slots> slotOwner{};\n    std::array<int, Frames> lastUse{};\n    int stamp = 0;\n    std::mt19937 delayRng{Seed + 1};\n\n    Memory() {\n        frameOwner.fill(-1);\n        slotOwner.fill(-1);\n    }\n\n    bool resize(int id, int size) {\n        if (size < 0 || size > VirtualSize) return false;\n        Process& p = threads[id];\n        const int oldPages = page_count(p.size);\n        const int newPages = page_count(size);\n        const int freeFrames = std::count(frameOwner.begin(), frameOwner.end(), -1);\n        const int freeSlots = std::count(slotOwner.begin(), slotOwner.end(), -1);\n        if (newPages - oldPages > freeFrames + freeSlots) return false;\n\n        for (int page = newPages; page < oldPages; ++page) {\n            Entry& entry = p.table[page];\n            if (entry.swapped) {\n                slotOwner[entry.index] = -1;\n                std::fill_n(swap.data() + entry.index * PageSize, PageSize, 0);\n            } else {\n                frameOwner[entry.index] = -1;\n                std::fill_n(ram.data() + entry.index * PageSize, PageSize, 0);\n            }\n            entry = {};\n        }\n        // If a shrink keeps the last page, its padding still belongs to the same page.\n        p.written.erase(p.written.lower_bound(newPages * PageSize), p.written.end());\n\n        for (int page = oldPages; page < newPages; ++page) {\n            const int owner = id * Pages + page;\n            const auto frame = std::find(frameOwner.begin(), frameOwner.end(), -1);\n            int* data;\n            if (frame != frameOwner.end()) {\n                const int index = frame - frameOwner.begin();\n                *frame = owner;\n                lastUse[index] = ++stamp;\n                p.table[page] = {index, false};\n                data = ram.data() + index * PageSize;\n            } else {\n                // Fresh backing, not an exchange with RAM; no old data to copy.\n                const auto slot = std::find(slotOwner.begin(), slotOwner.end(), -1);\n                const int index = slot - slotOwner.begin();\n                *slot = owner;\n                p.table[page] = {index, true};\n                data = swap.data() + index * PageSize;\n            }\n            for (int offset = 0; offset < PageSize; ++offset) {\n                data[offset] = initial_value(id, page * PageSize + offset);\n            }\n        }\n        p.size = size;\n        return true;\n    }\n\n    void transfer_delay(Stats& stats) {\n        const int ms = draw(delayRng, 300, 400);\n        std::this_thread::sleep_for(std::chrono::milliseconds(ms));\n        stats.swapMs += ms;\n    }\n\n    void page_in(int id, int page) {\n        Process& p = threads[id];\n        Entry& entry = p.table[page];\n        const int slot = entry.index;\n        int* backing = swap.data() + slot * PageSize;\n        std::array<int, PageSize> incoming;\n        ++p.stats.misses;\n        ++p.stats.swapIn;\n        transfer_delay(p.stats);\n        std::copy_n(backing, PageSize, incoming.begin());\n\n        const auto free = std::find(frameOwner.begin(), frameOwner.end(), -1);\n        int frame;\n        if (free != frameOwner.end()) {\n            frame = free - frameOwner.begin();\n            slotOwner[slot] = -1;\n            std::fill_n(backing, PageSize, 0);\n        } else {\n            frame = std::min_element(lastUse.begin(), lastUse.end()) - lastUse.begin();\n            const int victim = frameOwner[frame];\n            // Reuse the slot of the incoming page, even when both arrays were full.\n            ++p.stats.swapOut;\n            transfer_delay(p.stats);\n            std::copy_n(ram.data() + frame * PageSize, PageSize, backing);\n            threads[victim / Pages].table[victim % Pages] = {slot, true};\n            slotOwner[slot] = victim;\n        }\n        std::copy(incoming.begin(), incoming.end(), ram.data() + frame * PageSize);\n        frameOwner[frame] = id * Pages + page;\n        entry = {frame, false};\n    }\n\n    Access access(int id, int address, int value) {\n        Process& p = threads[id];\n        if (address < 0 || address >= p.size) throw std::out_of_range(\"virtual address\");\n        const int page = address / PageSize;\n        Entry& entry = p.table[page];\n        const bool miss = entry.swapped;\n        if (miss) page_in(id, page);\n        lastUse[entry.index] = ++stamp;\n        const int physical = entry.index * PageSize + address % PageSize;\n        std::this_thread::sleep_for(std::chrono::milliseconds(draw(delayRng, 30, 40)));\n        const int previous = ram[physical];\n        ram[physical] = value; // One read-modify-write to the translated element.\n        return {previous, miss};\n    }\n\n    void verify() const {\n        std::array<int, Frames> seenFrames;\n        std::array<int, Slots> seenSlots;\n        seenFrames.fill(-1);\n        seenSlots.fill(-1);\n        for (int id = 0; id < ThreadCount; ++id) {\n            const Process& p = threads[id];\n            if (p.size < 0 || p.size > VirtualSize || (p.done && p.size != 0)) {\n                throw std::logic_error(\"invalid allocation size\");\n            }\n            for (int page = 0; page < Pages; ++page) {\n                const Entry& entry = p.table[page];\n                if (page >= page_count(p.size)) {\n                    if (entry.index != -1) throw std::logic_error(\"released page still mapped\");\n                    continue;\n                }\n                int* owners = entry.swapped ? seenSlots.data() : seenFrames.data();\n                const int limit = entry.swapped ? Slots : Frames;\n                if (entry.index < 0 || entry.index >= limit || owners[entry.index] != -1) {\n                    throw std::logic_error(\"invalid or duplicate page mapping\");\n                }\n                owners[entry.index] = id * Pages + page;\n            }\n        }\n        if (seenFrames != frameOwner || seenSlots != slotOwner) {\n            throw std::logic_error(\"inconsistent page ownership\");\n        }\n    }\n\n    bool empty() const {\n        return std::count(frameOwner.begin(), frameOwner.end(), -1) == Frames &&\n               std::count(slotOwner.begin(), slotOwner.end(), -1) == Slots &&\n               std::all_of(ram.begin(), ram.end(), [](int value) { return value == 0; }) &&\n               std::all_of(swap.begin(), swap.end(), [](int value) { return value == 0; });\n    }\n};\n\nstruct Simulation {\n    Memory memory;\n    std::mt19937 rng{Seed};\n    std::array<std::thread, ThreadCount> workers;\n    std::mutex gate;\n    std::condition_variable dispatch, completed;\n    int active = -1;\n    bool stop = false;\n    std::exception_ptr failure;\n    Clock::time_point start, deadline;\n    int cycles = 0, allocated = 0, freed = 0, exited = 0, denied = 0;\n\n    void turn(int id) {\n        Process& p = memory.threads[id];\n        ++p.stats.turns;\n        const int action = draw(rng, 0, 99);\n        if (action < 40) {\n            const int requested = draw(rng, 64, 128);\n            if (memory.resize(id, p.size + requested)) ++allocated;\n            else ++denied;\n        } else if (action < 80) {\n            if (p.size >= 32 && memory.resize(id, p.size - draw(rng, 32, std::min(64, p.size)))) {\n                ++freed;\n            } else {\n                ++denied;\n            }\n        } else {\n            memory.resize(id, 0);\n            p.done = true;\n            ++exited;\n        }\n        if (p.size == 0) return;\n\n        int address = draw(rng, 0, p.size - 1);\n        const auto end = p.written.lower_bound(p.size);\n        if (p.written.begin() != end && draw(rng, 0, 1) == 0) {\n            const int count = std::distance(p.written.begin(), end);\n            address = std::next(p.written.begin(), draw(rng, 0, count - 1))->first;\n        }\n        const auto old = p.written.find(address);\n        const bool known = old != p.written.end();\n        const int wanted = known ? old->second : initial_value(id, address);\n        const int value = -(id + 1) * 1024 - p.stats.turns;\n        const Access result = memory.access(id, address, value);\n        if (result.previous != wanted) throw std::logic_error(\"page data mismatch\");\n        p.written[address] = value;\n        ++p.stats.checked;\n        if (known && result.miss) ++p.stats.restored;\n    }\n\n    void worker(int id) {\n        std::unique_lock<std::mutex> lock(gate);\n        while (true) {\n            dispatch.wait(lock, [this, id] { return stop || active == id; });\n            if (stop) return;\n            const auto end = deadline;\n            lock.unlock();\n            std::exception_ptr error;\n            try {\n                turn(id);\n                std::this_thread::sleep_until(end);\n            } catch (...) {\n                error = std::current_exception();\n            }\n            lock.lock();\n            failure = error;\n            active = -1;\n            completed.notify_one();\n            if (error || memory.threads[id].done) return;\n        }\n    }\n\n    ~Simulation() {\n        {\n            std::lock_guard<std::mutex> lock(gate);\n            stop = true;\n        }\n        dispatch.notify_all();\n        for (std::thread& t : workers) if (t.joinable()) t.join();\n    }\n\n    static void row(const char* label, const char* state, int used, int ram, int swap,\n                    const Stats& stats) {\n        std::printf(\"%-6s %-5s %5d %9d %10d %7d %7d %8.3f\\n\", label, state,\n                    used, ram, swap, stats.misses, stats.turns, stats.swapMs / 1000.0);\n    }\n\n    void report(const char* label) const {\n        memory.verify();\n        const double elapsed = std::chrono::duration<double>(Clock::now() - start).count();\n        std::printf(\"\\n%s %ds | elapsed=%.1fs | cycles=%d\\n\", label, cycles, elapsed, cycles);\n        std::puts(\"Thread State  Used  RAM/1024  Swap/2048  Faults  Run(s)  Swap(s)\");\n        Stats total;\n        int usedTotal = 0, ramTotal = 0, swapTotal = 0;\n        for (int id = 0; id < ThreadCount; ++id) {\n            const Process& p = memory.threads[id];\n            int ram = 0, swap = 0;\n            for (const Entry& entry : p.table) {\n                if (entry.index == -1) continue;\n                if (entry.swapped) swap += PageSize;\n                else ram += PageSize;\n            }\n            const char name[] = {'T', static_cast<char>('0' + id), '\\0'};\n            row(name, p.done ? \"done\" : \"live\", p.size, ram, swap, p.stats);\n            usedTotal += p.size;\n            ramTotal += ram;\n            swapTotal += swap;\n            total.turns += p.stats.turns;\n            total.misses += p.stats.misses;\n            total.swapIn += p.stats.swapIn;\n            total.swapOut += p.stats.swapOut;\n            total.swapMs += p.stats.swapMs;\n            total.checked += p.stats.checked;\n            total.restored += p.stats.restored;\n        }\n        row(\"TOTAL\", \"-\", usedTotal, ramTotal, swapTotal, total);\n        std::printf(\"Transfers: in=%d out=%d | Checks: data=%d restored=%d | Map: OK\\n\",\n                    total.swapIn, total.swapOut, total.checked, total.restored);\n        std::printf(\"Actions: alloc=%d free=%d exit=%d denied=%d\\n\", allocated, freed, exited, denied);\n        std::fflush(stdout);\n    }\n\n    void run() {\n        std::array<int, ThreadCount> live{};\n        int count = ThreadCount;\n        for (int id = 0; id < ThreadCount; ++id) {\n            if (!memory.resize(id, 144 + 17 * id)) throw std::logic_error(\"initial allocation failed\");\n            live[id] = id;\n            workers[id] = std::thread(&Simulation::worker, this, id);\n        }\n        std::printf(\"Lab-08d | seed=%u | threads=%d | page=%d elements | virtual/thread=%d\\n\",\n                    Seed, ThreadCount, PageSize, VirtualSize);\n        start = Clock::now();\n        report(\"AT\");\n        while (count != 0) {\n            const int selected = draw(rng, 0, count - 1);\n            const int id = live[selected];\n            {\n                std::unique_lock<std::mutex> lock(gate);\n                // Publish one turn. No other thread touches Memory or the RNG until it completes.\n                active = id;\n                deadline = start + std::chrono::seconds(cycles + 1);\n                dispatch.notify_all();\n                completed.wait(lock, [this] { return active == -1; });\n                if (failure) std::rethrow_exception(failure);\n            }\n            if (memory.threads[id].done) {\n                std::move(live.begin() + selected + 1, live.begin() + count, live.begin() + selected);\n                --count;\n            }\n            ++cycles;\n            if (cycles % 10 == 0) report(\"AT\");\n        }\n        for (std::thread& t : workers) t.join();\n        if (!memory.empty()) throw std::logic_error(\"memory not released\");\n        report(\"FINAL\");\n    }\n};\n} // namespace\n\nint main() {\n    try {\n        Simulation simulation;\n        simulation.run();\n    } catch (const std::exception& e) {\n        std::fprintf(stderr, \"Lab-08d: %s\\n\", e.what());\n        return 1;\n    }\n    return 0;\n}\n"
     }
-  ],
-  "appendix_title": "Исходные тексты программ"
+  ]
 }

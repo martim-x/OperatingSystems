@@ -1,9 +1,12 @@
 #define _DEFAULT_SOURCE
-#include <malloc.h>
+#include <obstack.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+
+#define obstack_chunk_alloc malloc
+#define obstack_chunk_free free
 
 static void pause_at(const char *stage)
 {
@@ -17,14 +20,11 @@ int main(void)
     enum { BLOCKS = 10, BYTES = 512 * 1024 };
     uint32_t *blocks[BLOCKS] = {0};
     const size_t count = BYTES / sizeof(uint32_t);
-    printf("PID=%ld\n", (long)getpid());
+    struct obstack heap;
+    obstack_init(&heap);
+    printf("PID=%ld heap=%p\n", (long)getpid(), (void *)heap.chunk);
     for (size_t i = 0; i < BLOCKS; ++i) {
-        blocks[i] = malloc(BYTES);
-        if (!blocks[i]) {
-            perror("malloc");
-            while (i > 0) free(blocks[--i]);
-            return EXIT_FAILURE;
-        }
+        blocks[i] = obstack_alloc(&heap, BYTES);
         printf("block[%zu]=%p bytes=%d\n", i, (void *)blocks[i], BYTES);
     }
     pause_at("1 allocated");
@@ -34,9 +34,10 @@ int main(void)
     }
     printf("first=%u last=%u\n", (unsigned)blocks[0][0], (unsigned)blocks[BLOCKS - 1][count - 1]);
     pause_at("2 filled");
-    for (size_t i = 0; i < BLOCKS; ++i) free(blocks[i]);
+    for (size_t i = BLOCKS; i > 0; --i) obstack_free(&heap, blocks[i - 1]);
+    printf("remaining storage=%zu bytes\n", (size_t)obstack_memory_used(&heap));
     pause_at("3 freed");
-    printf("malloc_trim=%d\n", malloc_trim(0));
-    pause_at("4 trimmed; process exit releases the remaining heap");
+    obstack_free(&heap, NULL);
+    pause_at("4 private heap destroyed");
     return EXIT_SUCCESS;
 }
