@@ -1,0 +1,10 @@
+PID=42880
+
+1 Open  2 Add  3 Remove  4 Print row  5 Print all  6 Close  0 Exit
+Choice: File path: Opened: HANDLE=0xb4, rows=2
+
+1 Open  2 Add  3 Remove  4 Print row  5 Print all  6 Close  0 Exit
+Choice: Closed: HANDLE=INVALID_HANDLE_VALUE, buffers released
+
+1 Open  2 Add  3 Remove  4 Print row  5 Print all  6 Close  0 Exit
+Choice: 

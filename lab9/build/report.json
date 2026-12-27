@@ -1,0 +1,464 @@
+{
+  "meta": {
+    "title": "Управление вводом/выводом. Лабораторная работа № 9",
+    "author": "Марушко Т. Ф."
+  },
+  "title": {
+    "discipline": "Операционные системы",
+    "work_kind": "Лабораторная работа № 9",
+    "work_name": "УПРАВЛЕНИЕ ВВОДОМ/ВЫВОДОМ",
+    "checker": "Проверил: Ассистент Савельева М. Г."
+  },
+  "blocks": [
+    {
+      "type": "element",
+      "text": "Введение"
+    },
+    {
+      "type": "p",
+      "text": "Подсистема ввода/вывода предоставляет приложениям средства доступа к объектам файловой системы, изменения их содержимого и получения уведомлений. В данной работе исследованы функции WinAPI в операционной системе Windows, синхронные файловые операции, перекрывающийся ввод/вывод и принципы работы мини-фильтров."
+    },
+    {
+      "type": "p",
+      "text": "Цель работы – получить практические навыки работы с подсистемой ввода/вывода в операционной системе Windows."
+    },
+    {
+      "type": "enum",
+      "items": [
+        "получить атрибуты файла, определить тип данных и вывести текстовое содержимое;",
+        "реализовать операции над строками файла и исследовать его дескриптор в Process Explorer;",
+        "наблюдать за изменениями первого уровня указанного каталога;",
+        "реализовать асинхронное копирование нескольких файлов блоками по 64 КиБ и корректную остановку;",
+        "разработать мини-фильтр, регистрирующий файловые операции в системном журнале."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Приложения уровней 4–5 и 7–8 реализованы на C++17 и проверены в Windows 11 средствами MSVC с параметрами /W4 /WX. Мини-фильтр уровня 9–10 реализован на C и собран WDK, однако его установка, фактическое получение событий и выгрузка ещё требуют отдельной тестовой Windows VM. Исходные тексты приведены в приложении А. Консольные рисунки получены непосредственно во время фактических запусков на отдельном тестовом стенде; рисунки Process Explorer получены в ходе отдельного пошагового измерения."
+    },
+    {
+      "type": "h1",
+      "text": "Получение информации о файле"
+    },
+    {
+      "type": "h2",
+      "text": "Реализация Lab-09a"
+    },
+    {
+      "type": "p",
+      "text": "Функция PrintInfo принимает имя файла и вызывает CreateFileW с правом FILE_READ_ATTRIBUTES. GetFileInformationByHandle возвращает размер, атрибуты и времена создания, обращения и изменения. GetFileType и FileAttributes различают обычный файл, каталог и точку повторной обработки; расширение имени не используется как признак типа. Размер пересчитывается в байты, КиБ и МиБ по основанию 1024, КБ и МБ – по основанию 1000. FILETIME преобразуется в местное время средствами WinAPI."
+    },
+    {
+      "type": "p",
+      "text": "Содержимое читается функцией ReadFile. Форматы PE/MZ, ELF, PNG, JPEG, ZIP, GIF, BMP и PDF определяются по заголовкам. Для GIF проверяются версия, размеры и первый блок, для BMP границы заголовка и смещение пикселей. Текст проверяется как UTF-8 или UTF-16 с BOM. При некорректном UTF-8 без BOM проверяется Windows-1251 с кириллицей. Классификация эвристическая. PrintText выводит только текст. Дескриптор закрывает CloseHandle. Исходный текст приведён в листинге @лист:s1."
+    },
+    {
+      "type": "h2",
+      "text": "Результаты выполнения"
+    },
+    {
+      "type": "p",
+      "text": "Файл demo/text.txt размером 42 Б распознан как текст. Выведены время создания, обращения и изменения и две строки содержимого. Результат показан на рисунке @рис:win09a_text."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09a-text.png",
+      "caption": "Метаданные и текст UTF-8",
+      "label": "win09a_text",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "PNG распознан в файле с расширением txt. Три байта неизвестного бинарного формата не выводятся. Результат показан на рисунке @рис:win09a_binary."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09a-binary.png",
+      "caption": "Определение бинарного формата и отказ от вывода",
+      "label": "win09a_binary",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "Проверены текст UTF-16 с BOM, пустой файл и изображение BMP. Результат показан на рисунке @рис:win09a_types."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09a-types.png",
+      "caption": "Распознавание UTF-16, пустого файла и BMP",
+      "label": "win09a_types",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "При передаче каталога программа определяет соответствующий тип и не читает содержимое; при отсутствующем пути CreateFileW возвращает ошибку 2. Без аргумента выводится подсказка использования. Результат показан на рисунке @рис:win09a_errors."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09a-errors.png",
+      "caption": "Обработка каталога и неправильных аргументов",
+      "label": "win09a_errors",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "Таким образом, проверка аргументов и типа предотвращает попытку вывода содержимого неподходящего объекта."
+    },
+    {
+      "type": "h2",
+      "text": "Выводы по разделу"
+    },
+    {
+      "type": "p",
+      "text": "В ходе выполненных проверок установлено, что тип объекта определяется независимо от расширения, метаданные получаются средствами WinAPI, а распознанные двоичные данные не выводятся как текст."
+    },
+    {
+      "type": "h1",
+      "text": "Работа со строками текстового файла"
+    },
+    {
+      "type": "h2",
+      "text": "Реализация Lab-09b"
+    },
+    {
+      "type": "p",
+      "text": "Глобальная переменная g_file хранит HANDLE либо INVALID_HANDLE_VALUE, глобальные динамические буферы обеспечивают чтение и изменение списка. OpenFile использует OPEN_EXISTING, поэтому отсутствующий файл не создаётся автоматически. При открытии читается содержимое и формируется последовательность строк. Функции AddRow, RemRow и PrintRow проверяют дескриптор и позицию: 0 означает начало, −1 конец, положительный номер задаёт позицию с единицы. Вставка на позицию n + 1 допустима, а удаление с позиции n + 1 недопустимо. AddRow дополнительно проверяет указатель row на NULL."
+    },
+    {
+      "type": "p",
+      "text": "Содержимое обновляется функциями SetFilePointerEx, WriteFile, SetEndOfFile и FlushFileBuffers. Данные в памяти обновляются только после успешной записи. CloseFile закрывает дескриптор и освобождает динамические буферы. Взаимодействие производится через меню консоли. Исходный текст приведён в листинге @лист:s2."
+    },
+    {
+      "type": "h2",
+      "text": "Изменение и вывод строк"
+    },
+    {
+      "type": "p",
+      "text": "В процессе с PID 32488 открыт список из трёх строк, дескриптор 0x68. Строка Smirnov A.A. добавлена в конец с позицией −1; вывод подтвердил появление четвёртой строки. Результат показан на рисунке @рис:win09b_add."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09b-add.png",
+      "caption": "Открытие, вывод списка и вставка строк",
+      "label": "win09b_add",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "В отдельном процессе с PID 42732 открыт файл из четырёх строк (дескриптор 0x64). Команда удаления с позицией −1 удалила четвёртую строку. Повторный вывод показал три оставшиеся строки. Результат показан на рисунке @рис:win09b_remove."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09b-remove.png",
+      "caption": "Удаление последней строки и повторный вывод",
+      "label": "win09b_remove",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "CloseFile сбросила дескриптор в INVALID_HANDLE_VALUE. Последующий PrintRows отклонён. Результат показан на рисунке @рис:win09b_close."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09b-close.png",
+      "caption": "Закрытие дескриптора и проверка неверного обращения",
+      "label": "win09b_close",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "Для пустого файла выводится пустой список и отклоняется удаление строки. Результат показан на рисунке @рис:win09b_empty."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09b-empty.png",
+      "caption": "Граничный случай пустого файла",
+      "label": "win09b_empty",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "Отдельный нативный тест функций непосредственно передаёт NULL и INVALID_HANDLE_VALUE, что нельзя полноценно воспроизвести только через консольное меню. Проверено освобождение ёмкости динамических буферов. Результат показан на рисунке @рис:win09b_api."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09b-api.png",
+      "caption": "Проверка аргументов функций и освобождения ресурсов",
+      "label": "win09b_api",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "Нативная проверка дополняет запуск меню, поскольку позволяет передать недопустимые указатели непосредственно в функции."
+    },
+    {
+      "type": "h2",
+      "text": "Исследование дескрипторов в Process Explorer"
+    },
+    {
+      "type": "p",
+      "text": "Для наблюдения выполнен отдельный прогон Lab-09b с PID 42880 на временном файле lab09-students-demo.txt. В нижней панели Handles программы Process Explorer отображены именованные объекты этого процесса. До открытия файла его дескриптор отсутствует (рисунок @рис:win09b_handle_before)."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09b-handle-before.png",
+      "caption": "Состояние до открытия файла",
+      "label": "win09b_handle_before",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "После вызова OpenFile появился новый объект File с именем lab09-students-demo.txt и номером 0x000000B4. Номер совпадает с 0xB4, выведенным приложением в журнале того же запуска (рисунок @рис:win09b_handle_open)."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09b-handle-open.png",
+      "caption": "Открытый файл в таблице дескрипторов PID 42880",
+      "label": "win09b_handle_open",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "После CloseHandle объект File и номер 0x000000B4 исчезли из нижней панели. Процесс PID 42880 продолжил работать, ожидая следующий пункт меню (рисунок @рис:win09b_handle_closed)."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09b-handle-closed.png",
+      "caption": "Состояние после закрытия файла",
+      "label": "win09b_handle_closed",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "Отсутствие объекта File после закрытия подтверждается наблюдением одного и того же процесса, а не завершением приложения."
+    },
+    {
+      "type": "h2",
+      "text": "Выводы по разделу"
+    },
+    {
+      "type": "p",
+      "text": "Полученные результаты подтверждают корректность операций над строками и проверок аргументов. Дескриптор файла присутствует только между открытием и закрытием, что непосредственно наблюдалось в Process Explorer."
+    },
+    {
+      "type": "h1",
+      "text": "Наблюдение за изменениями каталога"
+    },
+    {
+      "type": "h2",
+      "text": "Реализация Lab-09c"
+    },
+    {
+      "type": "p",
+      "text": "Каталог задаётся аргументом командной строки. Для открытия применяется CreateFileW с FILE_LIST_DIRECTORY, FILE_FLAG_BACKUP_SEMANTICS и FILE_FLAG_OVERLAPPED. ReadDirectoryChangesW регистрирует запрос до перечисления каталога через FindFirstFileW и FindNextFileW, затем цикл ждёт завершения запроса или события остановки."
+    },
+    {
+      "type": "p",
+      "text": "Функции передаются восемь флагов FILE_NOTIFY_CHANGE_FILE_NAME, DIR_NAME, ATTRIBUTES, SIZE, LAST_WRITE, LAST_ACCESS, CREATION и SECURITY. Флаг bWatchSubtree равен FALSE. В структуре FILE_NOTIFY_INFORMATION поле Action соответствует пяти типам уведомлений: ADDED, REMOVED, MODIFIED, RENAMED_OLD_NAME, RENAMED_NEW_NAME. Это виды результатов ReadDirectoryChangesW, а не отдельные уведомления об открытии и закрытии файлов. При нулевом размере пакета выводится предупреждение о потере уведомлений; при Ctrl+C отменяется запрос и ожидается его завершение перед закрытием ресурсов. Исходный текст приведён в листинге @лист:s3."
+    },
+    {
+      "type": "h2",
+      "text": "Результаты выполнения"
+    },
+    {
+      "type": "p",
+      "text": "Наблюдатель зарегистрировал создание, изменение, переименование с двумя именами и удаление. После Ctrl+C наблюдение завершилось. Результат показан на рисунке @рис:win09c_events."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09c-events.png",
+      "caption": "Перечисление и наблюдение за первым уровнем каталога",
+      "label": "win09c_events",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "Передача отсутствующего каталога или обычного файла отклоняется, а запуск без аргумента выводит подсказку. Результат показан на рисунке @рис:win09c_errors."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09c-errors.png",
+      "caption": "Проверка неверных аргументов",
+      "label": "win09c_errors",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "В этих случаях наблюдение не запускается, программа завершается с ненулевым кодом."
+    },
+    {
+      "type": "h2",
+      "text": "Выводы по разделу"
+    },
+    {
+      "type": "p",
+      "text": "В выполненном опыте получены все пять типов действий, возвращаемых ReadDirectoryChangesW. Наблюдение ограничено первым уровнем каталога; после отмены операции дескрипторы освобождаются."
+    },
+    {
+      "type": "h1",
+      "text": "Асинхронное копирование файлов"
+    },
+    {
+      "type": "h2",
+      "text": "Реализация Lab-09-async"
+    },
+    {
+      "type": "p",
+      "text": "Программа принимает каталоги источника и назначения, проверяет их существование и при необходимости создаёт каталог назначения. Копируются обычные файлы первого уровня; точки повторной обработки пропускаются. Для записи применяется CREATE_NEW, поэтому уже существующий файл не перезаписывается. Дескрипторы открываются с FILE_FLAG_OVERLAPPED, каждый активный файл имеет свой OVERLAPPED, событие и буфер 64 КиБ. Одновременно обслуживаются от трёх до пяти файлов. Используются ReadFile и WriteFile, а не CopyFile."
+    },
+    {
+      "type": "p",
+      "text": "Рабочий поток ожидает события завершения GetOverlappedResult и WaitForMultipleObjects. Прогресс увеличивается только на подтверждённое число записанных байтов. Снимки состояния передаются основному потоку по событию. Обработчик CTRL_C_EVENT прекращает постановку новых операций: незавершённое чтение отменяется CancelIoEx, начатые записи доводятся до завершения, длина результата устанавливается по подтверждённому префиксу с помощью SetEndOfFile. Исходный текст приведён в листинге @лист:s4."
+    },
+    {
+      "type": "h2",
+      "text": "Проверка копирования и целостности"
+    },
+    {
+      "type": "p",
+      "text": "При четырёх активных файлах скопировано восемь файлов общим объёмом 33554432 Б. Наблюдаются промежуточные значения 21,9 %, 44,5 %, 63,3 %, 85,9 % и 100 %. Ошибок не возникло. Результат показан на рисунке @рис:win09async_normal."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09async-normal.png",
+      "caption": "Старт, промежуточные значения и завершение копирования",
+      "label": "win09async_normal",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "При конфликте имён существующий файл не заменён. Скопированы семь файлов общим объёмом 29360128 Б. Пик параллелизма составил три файла. Результат показан на рисунке @рис:win09async_collision."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09async-collision.png",
+      "caption": "Защита существующего файла назначения",
+      "label": "win09async_collision",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "Существующие данные не изменяются даже при частичном отказе в группе файлов."
+    },
+    {
+      "type": "h2",
+      "text": "Проверка прерывания"
+    },
+    {
+      "type": "p",
+      "text": "После Ctrl+C осталось пять частичных файлов по 131072 Б, всего 655360 Б. Три ожидавших файла не созданы. Код завершения программы 130. Результат показан на рисунке @рис:win09async_interrupt."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09async-interrupt.png",
+      "caption": "Прерывание и сохранение подтверждённых префиксов",
+      "label": "win09async_interrupt",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "Проверены полное копирование восьми файлов, неизменность существующего файла при конфликте и совпадение пяти частичных копий с префиксами исходных файлов. Результат показан на рисунке @рис:win09async_summary."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09async-summary.png",
+      "caption": "Итоговые проверки SHA-256 и частичных результатов",
+      "label": "win09async_summary",
+      "width_cm": 16
+    },
+    {
+      "type": "p",
+      "text": "Итоги автоматической проверки соответствуют результатам консольного прогона."
+    },
+    {
+      "type": "h2",
+      "text": "Выводы по разделу"
+    },
+    {
+      "type": "p",
+      "text": "Проверена обработка трёх, четырёх и пяти активных файлов. При штатном завершении контрольные суммы совпадают, а после прерывания сохранены точные префиксы исходных файлов."
+    },
+    {
+      "type": "h1",
+      "text": "Регистрация файловых операций в ядре Windows"
+    },
+    {
+      "type": "h2",
+      "text": "Реализация Lab-09-mf"
+    },
+    {
+      "type": "p",
+      "text": "Мини-фильтр использует Filter Manager и регистрацию обработчиков IRP_MJ_CREATE и IRP_MJ_CLEANUP. Для учебного эксперимента область ограничена локальным NTFS и явно определённым первым уровнем тестового каталога Lab09-mf-Test. Обработка CREATE регистрирует только успешное фактическое создание файла; CLEANUP обозначает закрытие последнего пользовательского дескриптора конкретного файлового объекта. Состояние delete-pending фиксируется отдельно, но не является самостоятельным доказательством удаления имени."
+    },
+    {
+      "type": "p",
+      "text": "В системный журнал предполагается запись имени, типа операции и времени через IoWriteErrorLogEntry с ресурсами сообщений. Для запросов метаданных предварительно проверяются PASSIVE_LEVEL, доступность специальных APC и отсутствие TopLevelIrp. Размер пакета журнала включает полный заголовок и завершающий нуль строки, проверяется до преобразования в UCHAR. INF описывает регистрацию мини-фильтра. Исходный текст приведён в листинге @лист:s5."
+    },
+    {
+      "type": "h2",
+      "text": "Результат сборки и ограничения"
+    },
+    {
+      "type": "p",
+      "text": "Фактически проведена сборка x64 Native WDK 10.0.26100.6584 с MSVC 14.44, статический анализ исходника и проверка INF. Inf2Cat сформировал каталог без ошибок и предупреждений. Драйвер не подписан, не устанавливался и не загружался на рабочей ОС. Проверка событий System Event Log и выгрузки остаётся открытой до испытания в изолированной Windows VM. Результат показан на рисунке @рис:win09mf_build."
+    },
+    {
+      "type": "figure",
+      "file": "скрины/win09mf-build.png",
+      "caption": "Подтверждённая сборка и ограничения испытания мини-фильтра",
+      "label": "win09mf_build",
+      "width_cm": 13.5
+    },
+    {
+      "type": "p",
+      "text": "В настоящий момент подтверждена именно возможность сборки, а не фактическая регистрация файловых операций в гостевой ОС."
+    },
+    {
+      "type": "h2",
+      "text": "Выводы по разделу"
+    },
+    {
+      "type": "p",
+      "text": "Сборка мини-фильтра и проверка INF и CAT завершены. Для подтверждения практической работоспособности необходим отдельный гостевой стенд Windows; факт установки и работы драйвера пока не установлен."
+    },
+    {
+      "type": "element",
+      "text": "Заключение"
+    },
+    {
+      "type": "p",
+      "text": "В Windows реализованы и проверены приложения уровней 4–5 и 7–8. На опыте с Process Explorer продемонстрировано появление дескриптора открытого файла и его исчезновение после закрытия. Получены все пять типов действий ReadDirectoryChangesW, подтверждена работа параллельного перекрывающегося ввода/вывода. Целостность полностью и частично скопированных файлов проверена программно."
+    },
+    {
+      "type": "p",
+      "text": "Для уровня 9–10 разработан мини-фильтр, собран драйвер и проверен установочный пакет. Установка, события и выгрузка пока не проверены, поэтому полный уровень 9–10 не считается завершённым."
+    }
+  ],
+  "listings": [
+    {
+      "label": "s1",
+      "title": "windows/Lab-09a.cpp",
+      "code": "#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\n#include <cstring>\n#include <limits>\n#include <cwctype>\n#include <iomanip>\n\nstruct Handle {\n    HANDLE value;\n    explicit Handle(HANDLE h):value(h){}\n    ~Handle(){if(value!=INVALID_HANDLE_VALUE) CloseHandle(value);}\n    Handle(const Handle&)=delete;\n    bool valid() const {return value!=INVALID_HANDLE_VALUE;}\n};\nbool Error(const char* operation){std::cerr<<operation<<\": Win32 error \"<<GetLastError()<<'\\n';return false;}\nstd::wstring Wide(const char* s) {\n    if(!s||!*s)return {};\n    int n=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,s,-1,nullptr,0);\n    if(n<=0)return {};\n    std::wstring out(static_cast<size_t>(n),L'\\0');\n    if(!MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,s,-1,out.data(),n))return {};\n    out.pop_back();return out;\n}\nstd::string UTF8(const std::wstring& s) {\n    if(s.empty())return {};\n    if(s.size()>static_cast<size_t>(INT_MAX))return {};\n    int n=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,s.data(),static_cast<int>(s.size()),nullptr,0,nullptr,nullptr);\n    if(n<=0)return {};\n    std::string out(static_cast<size_t>(n),'\\0');\n    if(!WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,s.data(),static_cast<int>(s.size()),out.data(),n,nullptr,nullptr))return {};\n    return out;\n}\nbool Read(HANDLE h,std::vector<unsigned char>& b) {\n    unsigned char buf[64*1024]; DWORD n;\n    do{\n        if(!ReadFile(h,buf,sizeof buf,&n,nullptr))return Error(\"ReadFile\");\n        b.insert(b.end(),buf,buf+n);\n    }while(n);\n    return true;\n}\nbool Prefix(const std::vector<unsigned char>& b,std::initializer_list<unsigned char> sig) {\n    return b.size()>=sig.size()&&std::equal(sig.begin(),sig.end(),b.begin());\n}\nbool Text(const std::vector<unsigned char>& b,std::string& output) {\n    if(b.empty()){output.clear();return true;}\n    std::wstring w;\n    if(Prefix(b,{0xff,0xfe})||Prefix(b,{0xfe,0xff})){\n        if(b.size()%2)return false;\n        bool little=b[0]==0xff;\n        for(size_t i=2;i<b.size();i+=2)w.push_back(static_cast<wchar_t>(little?(b[i]|(b[i+1]<<8)):(b[i+1]|(b[i]<<8))));\n    }else{\n        size_t start=Prefix(b,{0xef,0xbb,0xbf})?3:0;\n        size_t len=b.size()-start;\n        if(!len){output.clear();return true;}\n        if(len>static_cast<size_t>(INT_MAX))return false;\n        const char* p=reinterpret_cast<const char*>(b.data()+start);\n        UINT page=CP_UTF8;\n        int n=MultiByteToWideChar(page,MB_ERR_INVALID_CHARS,p,static_cast<int>(len),nullptr,0);\n        // A BOM is authoritative. Only try legacy Russian text for unmarked input.\n        if(!n&&!start&&GetLastError()==ERROR_NO_UNICODE_TRANSLATION){\n            page=1251;\n            n=MultiByteToWideChar(page,MB_ERR_INVALID_CHARS,p,static_cast<int>(len),nullptr,0);\n        }\n        if(n<=0)return false;\n        w.resize(static_cast<size_t>(n));\n        if(!MultiByteToWideChar(page,MB_ERR_INVALID_CHARS,p,static_cast<int>(len),w.data(),n))return false;\n        if(page==1251&&std::none_of(w.begin(),w.end(),[](wchar_t c){return c>=0x0400&&c<=0x04ff;}))return false;\n    }\n    for(wchar_t c:w)if((c<32&&c!=L'\\n'&&c!=L'\\r'&&c!=L'\\t'&&c!=L'\\f'&&c!=L'\\v')||(c>=127&&c<=159))return false;\n    output=UTF8(w);\n    return w.empty()||!output.empty();\n}\nconst char* Signature(const std::vector<unsigned char>& b) {\n    if(Prefix(b,{0x4d,0x5a})&&b.size()>=64){\n        size_t p=static_cast<size_t>(b[60])|(static_cast<size_t>(b[61])<<8)|(static_cast<size_t>(b[62])<<16)|(static_cast<size_t>(b[63])<<24);\n        if(p<=b.size()-4&&b[p]=='P'&&b[p+1]=='E'&&!b[p+2]&&!b[p+3])return \"PE executable\";\n        return \"DOS MZ executable\";\n    }\n    if(Prefix(b,{0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a}))return \"PNG image\";\n    if(Prefix(b,{0xff,0xd8,0xff}))return \"JPEG image\";\n    if(Prefix(b,{0x50,0x4b,0x03,0x04})||Prefix(b,{0x50,0x4b,0x05,0x06}))return \"ZIP archive\";\n    if(Prefix(b,{0x7f,0x45,0x4c,0x46}))return \"ELF executable\";\n    if(Prefix(b,{0x25,0x50,0x44,0x46,0x2d}))return \"PDF document\";\n    if(b.size()>=26&&Prefix(b,{'B','M'})){\n        DWORD offset=0,header=0;\n        std::memcpy(&offset,b.data()+10,sizeof offset);\n        std::memcpy(&header,b.data()+14,sizeof header);\n        if((header==12||header>=40)&&header<=b.size()-14&&offset>=14u+header&&offset<b.size())return \"BMP image\";\n    }\n    if(b.size()>=14&&(Prefix(b,{'G','I','F','8','7','a'})||Prefix(b,{'G','I','F','8','9','a'}))){\n        const size_t table=(b[10]&0x80)?(6u<<(b[10]&7)):0;\n        const size_t block=13+table;\n        if((b[6]||b[7])&&(b[8]||b[9])&&block<b.size()&&(b[block]==0x21||b[block]==0x2c))return \"GIF image\";\n    }\n    return nullptr;\n}\nvoid Time(const char* label,FILETIME ft) {\n    SYSTEMTIME utc{},local{};\n    std::cout<<label<<\": \";\n    if(!FileTimeToSystemTime(&ft,&utc)||!SystemTimeToTzSpecificLocalTime(nullptr,&utc,&local)){std::cout<<\"unavailable\\n\";return;}\n    std::cout<<std::setfill('0')<<std::setw(4)<<local.wYear<<'-'<<std::setw(2)<<local.wMonth<<'-'<<std::setw(2)<<local.wDay<<' '<<std::setw(2)<<local.wHour<<':'<<std::setw(2)<<local.wMinute<<':'<<std::setw(2)<<local.wSecond<<std::setfill(' ')<<\" local\\n\";\n}\nbool Content(const std::wstring& path,std::vector<unsigned char>& bytes){\n    Handle h(CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr));\n    if(!h.valid())return Error(\"CreateFileW/read\");\n    BY_HANDLE_FILE_INFORMATION info{};\n    if(!GetFileInformationByHandle(h.value,&info))return Error(\"GetFileInformationByHandle\");\n    if((info.dwFileAttributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT))||GetFileType(h.value)!=FILE_TYPE_DISK){std::cerr<<\"Not a regular file\\n\";return false;}\n    return Read(h.value,bytes);\n}\nbool PrintInfo(LPSTR fileName) {\n    auto path=Wide(fileName);if(path.empty()){std::cerr<<\"Invalid path\\n\";return false;}\n    Handle h(CreateFileW(path.c_str(),FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,nullptr,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,nullptr));\n    if(!h.valid())return Error(\"CreateFileW/info\");\n    BY_HANDLE_FILE_INFORMATION i{};\n    if(!GetFileInformationByHandle(h.value,&i))return Error(\"GetFileInformationByHandle\");\n    auto type=GetFileType(h.value);\n    const bool dir=(i.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)!=0;\n    const bool reparse=(i.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)!=0;\n    ULONGLONG size=(static_cast<ULONGLONG>(i.nFileSizeHigh)<<32)|i.nFileSizeLow;\n    double d=static_cast<double>(size);\n    std::cout<<\"Name: \"<<fileName<<\"\\nSize: \"<<size<<\" B; \"<<d/1024<<\" KiB; \"<<d/(1024*1024)<<\" MiB; \"<<d/1000<<\" KB; \"<<d/1000000<<\" MB\\n\"\n      <<\"Type: \"<<(reparse?\"reparse point\":dir?\"directory\":type==FILE_TYPE_DISK?\"regular file\":type==FILE_TYPE_CHAR?\"character device\":type==FILE_TYPE_PIPE?\"pipe\":\"unknown\")<<'\\n';\n    Time(\"Created\",i.ftCreationTime);Time(\"Accessed\",i.ftLastAccessTime);Time(\"Modified\",i.ftLastWriteTime);\n    if(dir||reparse||type!=FILE_TYPE_DISK){std::cout<<\"Binary: not applicable\\n\";return true;}\n    std::vector<unsigned char> bytes;if(!Content(path,bytes))return false;\n    std::string text;const char* signature=Signature(bytes);\n    if(signature)std::cout<<\"Binary: yes; \"<<signature<<'\\n';\n    else if(Text(bytes,text))std::cout<<\"Binary: no; text\\n\";\n    else std::cout<<\"Binary: yes; unrecognized binary format\\n\";\n    return true;\n}\nbool PrintText(LPSTR fileName) {\n    auto path=Wide(fileName);if(path.empty())return false;\n    DWORD attrs=GetFileAttributesW(path.c_str());\n    if(attrs==INVALID_FILE_ATTRIBUTES)return Error(\"GetFileAttributesW\");\n    if(attrs&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)){std::cout<<\"Not a regular file; output skipped.\\n\";return true;}\n    std::vector<unsigned char> b;if(!Content(path,b))return false;\n    std::string out;if(Signature(b)||!Text(b,out)){std::cout<<\"Not a text file; output skipped.\\n\";return true;}\n    std::cout<<\"Text:\\n\"<<out;if(!out.empty()&&out.back()!='\\n')std::cout<<'\\n';return true;\n}\nint wmain(int argc,wchar_t** argv){\n    SetConsoleOutputCP(CP_UTF8);if(argc!=2){std::cerr<<\"Usage: Lab-09a FILE\\n\";return 2;}\n    try {auto file=UTF8(argv[1]);return PrintInfo(file.data())&&PrintText(file.data())?0:1;}\n    catch(const std::exception& e){std::cerr<<e.what()<<'\\n';return 1;}\n}"
+    },
+    {
+      "label": "s2",
+      "title": "windows/Lab-09b.cpp",
+      "code": "#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <charconv>\n#include <iostream>\n#include <string>\n#include <vector>\n#include <cstring>\n#include <limits>\n\nHANDLE g_file=INVALID_HANDLE_VALUE;\nstd::vector<std::string> g_rows;\nstd::string g_buffer;\nstd::vector<char> g_io;\n\nbool Error(const char* text){std::cerr<<\"ERROR: \"<<text<<'\\n';return false;}\nbool WinError(const char* text){std::cerr<<\"ERROR: \"<<text<<\": \"<<GetLastError()<<'\\n';return false;}\nbool Valid(HANDLE h){return g_file!=INVALID_HANDLE_VALUE&&h==g_file;}\nstd::wstring Wide(const char* p){\n    if(!p||!*p)return {};\n    int n=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,p,-1,nullptr,0);if(n<=0)return {};\n    std::wstring w(static_cast<size_t>(n),L'\\0');if(!MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,p,-1,w.data(),n))return {};\n    w.pop_back();return w;\n}\nvoid Release(){std::vector<std::string>().swap(g_rows);std::string().swap(g_buffer);std::vector<char>().swap(g_io);}\nstd::vector<std::string> Split(const std::string& data){\n    std::vector<std::string> rows;size_t p=0;\n    while(p<data.size()){size_t e=data.find('\\n',p);if(e==std::string::npos)e=data.size();auto s=data.substr(p,e-p);if(!s.empty()&&s.back()=='\\r')s.pop_back();rows.push_back(std::move(s));p=e+1;}return rows;\n}\nbool ReadAll(HANDLE h){\n    g_buffer.clear();DWORD n;\n    do {if(!ReadFile(h,g_io.data(),static_cast<DWORD>(g_io.size()),&n,nullptr))return WinError(\"ReadFile\");g_buffer.append(g_io.data(),n);}while(n);\n    return true;\n}\nbool WriteAll(HANDLE h,const std::string& data){\n    LARGE_INTEGER zero{};if(!SetFilePointerEx(h,zero,nullptr,FILE_BEGIN))return WinError(\"SetFilePointerEx\");\n    size_t off=0;while(off<data.size()){\n        DWORD chunk=static_cast<DWORD>((std::min)(data.size()-off,static_cast<size_t>(64*1024))),n=0;\n        if(!WriteFile(h,data.data()+off,chunk,&n,nullptr))return WinError(\"WriteFile\");\n        if(!n)return Error(\"No progress writing\");off+=n;\n    }\n    if(!SetEndOfFile(h))return WinError(\"SetEndOfFile\");\n    if(!FlushFileBuffers(h))return WinError(\"FlushFileBuffers\");return true;\n}\nbool Persist(HANDLE h,std::vector<std::string> rows){\n    std::string data;for(const auto& row:rows){data+=row;data+=\"\\r\\n\";}\n    if(!WriteAll(h,data)){\n        if(!WriteAll(h,g_buffer)){Error(\"Restoration failed; file may be incomplete\");CloseHandle(g_file);g_file=INVALID_HANDLE_VALUE;Release();}\n        return false;\n    }\n    g_rows.swap(rows);g_buffer.swap(data);return true;\n}\nbool OpenFile(LPSTR filePath){\n    if(g_file!=INVALID_HANDLE_VALUE)return Error(\"Close current file first\");\n    auto path=Wide(filePath);if(path.empty())return Error(\"Invalid path\");\n    HANDLE h=CreateFileW(path.c_str(),GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);\n    if(h==INVALID_HANDLE_VALUE)return WinError(\"CreateFileW\");\n    BY_HANDLE_FILE_INFORMATION i{};\n    if(GetFileType(h)!=FILE_TYPE_DISK||!GetFileInformationByHandle(h,&i)||(i.dwFileAttributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT))){CloseHandle(h);return Error(\"Not a regular file\");}\n    try{\n        g_io.resize(4096);g_buffer.reserve(4096);\n        if(!ReadAll(h)||g_buffer.find('\\0')!=std::string::npos){CloseHandle(h);Release();return Error(\"Cannot read text file\");}\n        g_rows=Split(g_buffer);g_file=h;\n    }catch(...){CloseHandle(h);Release();return Error(\"Cannot allocate buffers\");}\n    std::cout<<\"Opened: HANDLE=0x\"<<std::hex<<reinterpret_cast<UINT_PTR>(g_file)<<std::dec<<\", rows=\"<<g_rows.size()<<'\\n';return true;\n}\nbool Index(INT pos,bool insert,size_t& idx){\n    size_t n=g_rows.size();if(!insert&&!n)return Error(\"File contains no rows\");\n    if(pos==0)idx=0;else if(pos==-1)idx=insert?n:n-1;else if(pos>0)idx=static_cast<size_t>(pos-1);else return Error(\"Invalid position\");\n    if(insert?idx>n:idx>=n)return Error(\"Position out of range\");return true;\n}\nbool AddRow(HANDLE hFile,LPSTR row,INT pos){\n    if(!Valid(hFile))return Error(\"No valid open file\");\n    if(!row||strchr(row,'\\n')||strchr(row,'\\r'))return Error(\"Invalid row\");\n    size_t idx;if(!Index(pos,true,idx))return false;\n    auto rows=g_rows;rows.insert(rows.begin()+static_cast<std::ptrdiff_t>(idx),row);\n    if(!Persist(hFile,std::move(rows)))return false;std::cout<<\"Added row \"<<idx+1<<'\\n';return true;\n}\nbool RemRow(HANDLE hFile,INT pos){\n    if(!Valid(hFile))return Error(\"No valid open file\");\n    size_t idx;if(!Index(pos,false,idx))return false;\n    auto rows=g_rows;rows.erase(rows.begin()+static_cast<std::ptrdiff_t>(idx));\n    if(!Persist(hFile,std::move(rows)))return false;std::cout<<\"Removed row \"<<idx+1<<'\\n';return true;\n}\nbool PrintRow(HANDLE hFile,INT pos){\n    if(!Valid(hFile))return Error(\"No valid open file\");size_t idx;if(!Index(pos,false,idx))return false;\n    std::cout<<idx+1<<\": \"<<g_rows[idx]<<'\\n';return true;\n}\nbool PrintRows(HANDLE hFile){\n    if(!Valid(hFile))return Error(\"No valid open file\");if(g_rows.empty())std::cout<<\"(empty)\\n\";\n    for(size_t i=0;i<g_rows.size();++i)std::cout<<i+1<<\": \"<<g_rows[i]<<'\\n';return true;\n}\nbool CloseFile(HANDLE hFile){\n    if(!Valid(hFile))return Error(\"No valid open file\");\n    if(!CloseHandle(g_file))return WinError(\"CloseHandle\");\n    g_file=INVALID_HANDLE_VALUE;Release();std::cout<<\"Closed: HANDLE=INVALID_HANDLE_VALUE, buffers released\\n\";return true;\n}\nbool ReadInt(const char* prompt,int& n){\n    std::cout<<prompt<<std::flush;std::string s;if(!std::getline(std::cin,s))return false;\n    auto r=std::from_chars(s.data(),s.data()+s.size(),n);\n    if(r.ec!=std::errc{}||r.ptr!=s.data()+s.size())return Error(\"Enter an integer\");return true;\n}\n#ifndef LAB09B_TEST\nint main(){\n    SetConsoleCP(CP_UTF8);SetConsoleOutputCP(CP_UTF8);std::cout<<\"PID=\"<<GetCurrentProcessId()<<'\\n';\n    for(;;){\n        std::cout<<\"\\n1 Open  2 Add  3 Remove  4 Print row  5 Print all  6 Close  0 Exit\\n\";\n        int choice,pos;if(!ReadInt(\"Choice: \",choice)){if(!std::cin)break;continue;}if(!choice)break;\n        try{\n            switch(choice){\n            case 1:{std::cout<<\"File path: \"<<std::flush;std::string p;if(std::getline(std::cin,p))OpenFile(p.data());break;}\n            case 2:{if(!ReadInt(\"Position: \",pos))break;std::cout<<\"Student: \"<<std::flush;std::string s;if(std::getline(std::cin,s))AddRow(g_file,s.data(),pos);break;}\n            case 3:if(ReadInt(\"Position: \",pos))RemRow(g_file,pos);break;\n            case 4:if(ReadInt(\"Position: \",pos))PrintRow(g_file,pos);break;\n            case 5:PrintRows(g_file);break;\n            case 6:CloseFile(g_file);break;\n            default:Error(\"Unknown choice\");break;\n            }\n        }catch(const std::exception& e){Error(e.what());}\n    }\n    if(g_file!=INVALID_HANDLE_VALUE&&!CloseFile(g_file))return 1;return 0;\n}\n#endif\n"
+    },
+    {
+      "label": "s3",
+      "title": "windows/Lab-09c.cpp",
+      "code": "#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\n#include <cstddef>\n#include <iomanip>\n\nHANDLE stopEvent=nullptr;\nBOOL WINAPI Stop(DWORD type){if(type!=CTRL_C_EVENT&&type!=CTRL_BREAK_EVENT)return FALSE;if(stopEvent)SetEvent(stopEvent);return TRUE;}\nbool Error(const char* op){std::cerr<<op<<\": Win32 error \"<<GetLastError()<<'\\n';return false;}\nstruct Handle{HANDLE h;explicit Handle(HANDLE p):h(p){}~Handle(){if(h!=INVALID_HANDLE_VALUE&&h)CloseHandle(h);}Handle(const Handle&)=delete;};\nstd::string UTF8(const std::wstring& s){\n    if(s.empty())return {};int n=WideCharToMultiByte(CP_UTF8,0,s.data(),static_cast<int>(s.size()),nullptr,0,nullptr,nullptr);if(n<=0)return {};\n    std::string out(static_cast<size_t>(n),'\\0');if(!WideCharToMultiByte(CP_UTF8,0,s.data(),static_cast<int>(s.size()),out.data(),n,nullptr,nullptr))return {};return out;\n}\nbool List(const std::wstring& path){\n    std::wstring pattern=path;if(!pattern.empty()&&pattern.back()!=L'\\\\'&&pattern.back()!=L'/')pattern+=L'\\\\';pattern+=L'*';\n    WIN32_FIND_DATAW data{};HANDLE search=FindFirstFileW(pattern.c_str(),&data);\n    if(search==INVALID_HANDLE_VALUE){if(GetLastError()==ERROR_FILE_NOT_FOUND){std::cout<<\"Directory: \"<<UTF8(path)<<\"\\n(empty)\\n\";return true;}return Error(\"FindFirstFileW\");}\n    std::vector<std::string> names;\n    do{\n        std::wstring s=data.cFileName;if(s!=L\".\"&&s!=L\"..\")names.push_back(UTF8(s)+((data.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)?\" [directory]\":\"\"));\n    }while(FindNextFileW(search,&data));\n    DWORD err=GetLastError();FindClose(search);if(err!=ERROR_NO_MORE_FILES){SetLastError(err);return Error(\"FindNextFileW\");}\n    std::sort(names.begin(),names.end());std::cout<<\"Directory: \"<<UTF8(path)<<'\\n';for(const auto& name:names)std::cout<<\"  \"<<name<<'\\n';return true;\n}\nconst char* Action(DWORD a){\n    switch(a){case FILE_ACTION_ADDED:return \"FILE_ACTION_ADDED\";case FILE_ACTION_REMOVED:return \"FILE_ACTION_REMOVED\";case FILE_ACTION_MODIFIED:return \"FILE_ACTION_MODIFIED\";case FILE_ACTION_RENAMED_OLD_NAME:return \"FILE_ACTION_RENAMED_OLD_NAME\";case FILE_ACTION_RENAMED_NEW_NAME:return \"FILE_ACTION_RENAMED_NEW_NAME\";default:return \"UNKNOWN_ACTION\";}\n}\nbool Events(const unsigned char* buf,DWORD bytes){\n    if(!bytes){std::cout<<\"WARNING: notification buffer overflow; rescan needed.\\n\";return true;}\n    constexpr size_t header=offsetof(FILE_NOTIFY_INFORMATION,FileName);size_t off=0;\n    while(off<bytes){\n        if(bytes-off<header){std::cerr<<\"Truncated record\\n\";return false;}\n        auto* e=reinterpret_cast<const FILE_NOTIFY_INFORMATION*>(buf+off);\n        if(e->FileNameLength%sizeof(WCHAR)||e->FileNameLength>bytes-off-header){std::cerr<<\"Invalid filename length\\n\";return false;}\n        std::wstring name(e->FileName,e->FileNameLength/sizeof(WCHAR));\n        std::cout<<\"Event: \"<<Action(e->Action)<<\" name=\"<<std::quoted(UTF8(name))<<std::endl;\n        if(!e->NextEntryOffset)return true;\n        if(e->NextEntryOffset<header+e->FileNameLength||e->NextEntryOffset>bytes-off||e->NextEntryOffset%sizeof(DWORD)){std::cerr<<\"Invalid event offset\\n\";return false;}\n        off+=e->NextEntryOffset;\n    }\n    return true;\n}\nint wmain(int argc,wchar_t** argv){\n    SetConsoleOutputCP(CP_UTF8);if(argc!=2||!*argv[1]){std::cerr<<\"Usage: Lab-09c DIRECTORY\\n\";return 2;}\n    DWORD attrs=GetFileAttributesW(argv[1]);if(attrs==INVALID_FILE_ATTRIBUTES||!(attrs&FILE_ATTRIBUTE_DIRECTORY)){std::cerr<<\"Not a directory\\n\";return 1;}\n    Handle dir(CreateFileW(argv[1],FILE_LIST_DIRECTORY,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,nullptr,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OVERLAPPED,nullptr));\n    if(dir.h==INVALID_HANDLE_VALUE){Error(\"CreateFileW\");return 1;}\n    Handle completed(CreateEventW(nullptr,TRUE,FALSE,nullptr)),stop(CreateEventW(nullptr,TRUE,FALSE,nullptr));\n    if(!completed.h||!stop.h){Error(\"CreateEventW\");return 1;}\n    stopEvent=stop.h;if(!SetConsoleCtrlHandler(Stop,TRUE)){Error(\"SetConsoleCtrlHandler\");return 1;}\n    if(!SetConsoleCtrlHandler(nullptr,FALSE)){\n        Error(\"Enable Ctrl+C\");SetConsoleCtrlHandler(Stop,FALSE);stopEvent=nullptr;return 1;\n    }\n    constexpr DWORD mask=FILE_NOTIFY_CHANGE_FILE_NAME|FILE_NOTIFY_CHANGE_DIR_NAME|FILE_NOTIFY_CHANGE_ATTRIBUTES|FILE_NOTIFY_CHANGE_SIZE|FILE_NOTIFY_CHANGE_LAST_WRITE|FILE_NOTIFY_CHANGE_LAST_ACCESS|FILE_NOTIFY_CHANGE_CREATION|FILE_NOTIFY_CHANGE_SECURITY;\n    alignas(DWORD) unsigned char buffer[64*1024];OVERLAPPED ov{};ov.hEvent=completed.h;\n    DWORD bytes=0;bool pending=false,ok=true;\n    auto arm=[&](){ResetEvent(completed.h);ov={};ov.hEvent=completed.h;if(!ReadDirectoryChangesW(dir.h,buffer,sizeof buffer,FALSE,mask,nullptr,&ov,nullptr)&&GetLastError()!=ERROR_IO_PENDING)return Error(\"ReadDirectoryChangesW\");pending=true;return true;};\n    if(!arm())ok=false;else if(!List(argv[1]))ok=false;\n    if(ok)std::cout<<\"Watching first level; Ctrl+C to stop; all 8 WinAPI filter flags.\\n\"<<std::flush;\n    HANDLE waits[]={stop.h,completed.h};\n    while(ok){\n        DWORD w=WaitForMultipleObjects(2,waits,FALSE,INFINITE);\n        if(w==WAIT_OBJECT_0)break;\n        if(w!=WAIT_OBJECT_0+1){ok=Error(\"WaitForMultipleObjects\");break;}\n        BOOL done=GetOverlappedResult(dir.h,&ov,&bytes,FALSE);DWORD err=done?ERROR_SUCCESS:GetLastError();pending=false;\n        if(!done&&err!=ERROR_NOTIFY_ENUM_DIR){SetLastError(err);ok=Error(\"GetOverlappedResult\");break;}\n        if(err==ERROR_NOTIFY_ENUM_DIR)bytes=0;\n        if(!Events(buffer,bytes)){ok=false;break;}\n        if(!arm()){ok=false;break;}\n    }\n    if(pending){CancelIoEx(dir.h,&ov);GetOverlappedResult(dir.h,&ov,&bytes,TRUE);}\n    SetConsoleCtrlHandler(Stop,FALSE);stopEvent=nullptr;\n    std::cout<<\"Watcher closed.\\n\";return ok?0:1;\n}"
+    },
+    {
+      "label": "s4",
+      "title": "windows/Lab-09-async.cpp",
+      "code": "#define NOMINMAX\n#include <windows.h>\n#include <algorithm>\n#include <array>\n#include <atomic>\n#include <chrono>\n#include <cstdint>\n#include <filesystem>\n#include <functional>\n#include <cstddef>\n#include <utility>\n#include <iomanip>\n#include <limits>\n#include <memory>\n#include <mutex>\n#include <sstream>\n#include <stdexcept>\n#include <string>\n#include <thread>\n#include <vector>\n\nnamespace fs = std::filesystem;\nusing Clock = std::chrono::steady_clock;\nconstexpr DWORD BLOCK_SIZE = 64u * 1024u;\n\nclass Handle {\n    HANDLE value_ = INVALID_HANDLE_VALUE;\npublic:\n    Handle() = default;\n    explicit Handle(HANDLE value) : value_(value) {}\n    ~Handle() { reset(); }\n    Handle(const Handle&) = delete;\n    Handle& operator=(const Handle&) = delete;\n    Handle(Handle&& other) noexcept : value_(other.value_) { other.value_ = INVALID_HANDLE_VALUE; }\n    Handle& operator=(Handle&& other) noexcept {\n        if (this != &other) { reset(); value_ = other.value_; other.value_ = INVALID_HANDLE_VALUE; }\n        return *this;\n    }\n    bool valid() const { return value_ != nullptr && value_ != INVALID_HANDLE_VALUE; }\n    HANDLE get() const { return value_; }\n    void reset() { if (valid()) CloseHandle(value_); value_ = INVALID_HANDLE_VALUE; }\n};\n\n// The control handler runs on a separate system thread. It only signals; it\n// never closes a file or touches a live buffer/OVERLAPPED structure.\nstd::atomic<HANDLE> stopEvent{nullptr};\nBOOL WINAPI controlHandler(DWORD type) {\n    if (type != CTRL_C_EVENT && type != CTRL_BREAK_EVENT) return FALSE;\n    HANDLE event = stopEvent.load();\n    if (event != nullptr) SetEvent(event);\n    return TRUE;\n}\n\nvoid output(const std::wstring& text) {\n    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);\n    DWORD mode = 0, written = 0;\n    if (GetConsoleMode(out, &mode)) {\n        (void)WriteConsoleW(out, text.data(), static_cast<DWORD>(text.size()), &written, nullptr);\n        return;\n    }\n    const int count = WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr);\n    if (count <= 0) return;\n    std::string utf8(static_cast<std::size_t>(count), '\\0');\n    (void)WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), utf8.data(), count, nullptr, nullptr);\n    (void)WriteFile(out, utf8.data(), static_cast<DWORD>(utf8.size()), &written, nullptr);\n}\n\nstd::wstring errorText(const wchar_t* operation, DWORD error) {\n    return std::wstring(operation) + L\" (Win32 error \" + std::to_wstring(error) + L\")\";\n}\n\nstruct FileSpec { std::wstring name; std::uint64_t size; };\nstruct Options { fs::path source, destination; std::size_t workers = 4; DWORD delayMs = 0; };\n\nstruct Statistics {\n    std::uint64_t total = 0, copied = 0;\n    std::size_t files = 0, attempted = 0, started = 0, completed = 0, partial = 0, failed = 0, active = 0, peak = 0;\n    bool stopped = false, done = false;\n    std::wstring activeFiles;\n    std::vector<std::wstring> lines;\n};\n\n// A separate scheduler thread owns every handle and buffer. The main thread\n// only renders snapshots delivered by this event and never waits on disk I/O.\nstruct Progress {\n    std::mutex mutex;\n    Statistics stats;\n    Handle event{CreateEventW(nullptr, FALSE, FALSE, nullptr)};\n    template<class F> void update(F&& f) {\n        { std::lock_guard<std::mutex> guard(mutex); f(stats); }\n        SetEvent(event.get());\n    }\n    Statistics take() {\n        std::lock_guard<std::mutex> guard(mutex);\n        Statistics snapshot = stats;\n        stats.lines.clear();\n        return snapshot;\n    }\n};\n\nenum class Stage { Read, Write, Delay };\nstruct FileCopy {\n    FileSpec spec;\n    Handle source, destination, event;\n    // Each concurrent file has its own fixed 64 KiB buffer and event.\n    std::array<char, BLOCK_SIZE> buffer{};\n    OVERLAPPED ov{};\n    Stage stage = Stage::Read;\n    bool pending = false, cancelRead = false;\n    std::uint64_t committed = 0;\n    DWORD blockSize = 0, blockWritten = 0;\n    Clock::time_point due{};\n\n    explicit FileCopy(FileSpec file) : spec(std::move(file)) {}\n    ~FileCopy() {\n        // Defensive exception path: never free an OVERLAPPED/buffer while\n        // the kernel holds it. Preserve only the last confirmed prefix.\n        if (pending) {\n            HANDLE h = stage == Stage::Read ? source.get() : destination.get();\n            (void)CancelIoEx(h, &ov);\n            DWORD ignored = 0;\n            (void)GetOverlappedResult(h, &ov, &ignored, TRUE);\n            pending = false;\n        }\n        if (destination.valid()) {\n            LARGE_INTEGER end{}; end.QuadPart = static_cast<LONGLONG>(committed);\n            (void)SetFilePointerEx(destination.get(), end, nullptr, FILE_BEGIN);\n            (void)SetEndOfFile(destination.get());\n            (void)FlushFileBuffers(destination.get());\n        }\n    }\n};\n\nbool stopped() { return WaitForSingleObject(stopEvent.load(), 0) == WAIT_OBJECT_0; }\n\nvoid initializeOverlapped(FileCopy& file, std::uint64_t offset) {\n    ResetEvent(file.event.get());\n    file.ov = {};\n    file.ov.hEvent = file.event.get();\n    file.ov.Offset = static_cast<DWORD>(offset & 0xFFFFFFFFull);\n    file.ov.OffsetHigh = static_cast<DWORD>(offset >> 32u);\n}\n\nDWORD beginRead(FileCopy& file) {\n    file.stage = Stage::Read;\n    file.blockSize = 0; file.blockWritten = 0;\n    const DWORD count = static_cast<DWORD>(std::min<std::uint64_t>(BLOCK_SIZE, file.spec.size - file.committed));\n    initializeOverlapped(file, file.committed);\n    if (!ReadFile(file.source.get(), file.buffer.data(), count, nullptr, &file.ov)) {\n        const DWORD error = GetLastError();\n        if (error != ERROR_IO_PENDING) return error;\n    }\n    file.pending = true;\n    return ERROR_SUCCESS;\n}\n\nDWORD beginWrite(FileCopy& file) {\n    file.stage = Stage::Write;\n    initializeOverlapped(file, file.committed);\n    if (!WriteFile(file.destination.get(), file.buffer.data() + file.blockWritten,\n                   file.blockSize - file.blockWritten, nullptr, &file.ov)) {\n        const DWORD error = GetLastError();\n        if (error != ERROR_IO_PENDING) return error;\n    }\n    file.pending = true;\n    return ERROR_SUCCESS;\n}\n\n// Called only after the file's last overlapped operation is fully observed.\n// A failed/short/aborted write cannot leave an unverified tail in the file.\nvoid finishFile(FileCopy& file, Progress& progress, bool failed, std::wstring reason = {}) {\n    LARGE_INTEGER end{}; end.QuadPart = static_cast<LONGLONG>(file.committed);\n    if (!SetFilePointerEx(file.destination.get(), end, nullptr, FILE_BEGIN) || !SetEndOfFile(file.destination.get())) {\n        failed = true; reason = errorText(L\"truncate to confirmed prefix\", GetLastError());\n    }\n    if (!FlushFileBuffers(file.destination.get())) {\n        failed = true; reason = errorText(L\"FlushFileBuffers\", GetLastError());\n    }\n    file.destination.reset(); file.source.reset();\n    progress.update([&](Statistics& stat) {\n        if (failed) ++stat.failed;\n        else if (file.committed == file.spec.size) ++stat.completed;\n        else ++stat.partial;\n        --stat.active; stat.activeFiles.clear();\n        const std::wstring status = failed ? L\"ERROR\" : file.committed == file.spec.size ? L\"DONE\" : L\"PARTIAL\";\n        stat.lines.push_back(status + L\"  \" + file.spec.name + L\"  \" + std::to_wstring(file.committed) +\n            L\" / \" + std::to_wstring(file.spec.size) + L\" bytes\" + (reason.empty() ? L\"\" : L\"  \" + reason));\n    });\n}\n\nstd::unique_ptr<FileCopy> openFile(const Options& options, const FileSpec& spec, Progress& progress) {\n    auto file = std::make_unique<FileCopy>(spec);\n    auto fail = [&](const std::wstring& reason) {\n        progress.update([&](Statistics& stat) { ++stat.failed; stat.lines.push_back(L\"ERROR  \" + spec.name + L\"  \" + reason); });\n    };\n    file->source = Handle(CreateFileW((options.source / spec.name).c_str(), GENERIC_READ, FILE_SHARE_READ,\n        nullptr, OPEN_EXISTING, FILE_FLAG_OVERLAPPED | FILE_FLAG_SEQUENTIAL_SCAN | FILE_FLAG_OPEN_REPARSE_POINT, nullptr));\n    if (!file->source.valid()) { fail(errorText(L\"open source\", GetLastError())); return nullptr; }\n    BY_HANDLE_FILE_INFORMATION info{};\n    if (!GetFileInformationByHandle(file->source.get(), &info) || (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) {\n        fail(L\"source is not a regular file\"); return nullptr;\n    }\n    LARGE_INTEGER size{};\n    if (!GetFileSizeEx(file->source.get(), &size) || size.QuadPart < 0 || static_cast<std::uint64_t>(size.QuadPart) != spec.size) {\n        fail(L\"source size changed or unavailable\"); return nullptr;\n    }\n    file->event = Handle(CreateEventW(nullptr, TRUE, FALSE, nullptr));\n    if (!file->event.valid()) { fail(errorText(L\"CreateEvent\", GetLastError())); return nullptr; }\n    // CREATE_NEW is atomic: even a concurrent creator cannot be overwritten.\n    file->destination = Handle(CreateFileW((options.destination / spec.name).c_str(), GENERIC_WRITE, 0,\n        nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED | FILE_FLAG_SEQUENTIAL_SCAN, nullptr));\n    if (!file->destination.valid()) { fail(errorText(L\"create destination (existing files are preserved)\", GetLastError())); return nullptr; }\n    progress.update([&](Statistics& stat) {\n        ++stat.started; ++stat.active; stat.activeFiles.clear(); stat.peak = std::max(stat.peak, stat.active);\n        stat.lines.push_back(L\"START \" + spec.name + L\"  \" + std::to_wstring(spec.size) + L\" bytes; active=\" + std::to_wstring(stat.active));\n    });\n    return file;\n}\n\nvoid scheduler(const Options& options, const std::vector<FileSpec>& files, Progress& progress) {\n    std::vector<std::unique_ptr<FileCopy>> active;\n    std::size_t next = 0;\n    bool stopping = false;\n    auto noticeStop = [&]() {\n        if (stopping || !stopped()) return;\n        stopping = true;\n        progress.update([](Statistics& stat) { stat.stopped = true; stat.lines.push_back(L\"STOP  Ctrl+C / Ctrl+Break: stop scheduling; drain writes, cancel reads.\"); });\n        for (auto& f : active) if (f->pending && f->stage == Stage::Read) {\n            f->cancelRead = true;\n            // ERROR_NOT_FOUND means it already completed; the event still\n            // provides its result. Do not start a write after stopping.\n            (void)CancelIoEx(f->source.get(), &f->ov);\n        }\n    };\n    auto finishAt = [&](std::size_t index, bool failed, const std::wstring& why = {}) {\n        finishFile(*active[index], progress, failed, why);\n        active.erase(active.begin() + static_cast<std::ptrdiff_t>(index));\n    };\n    auto showActive = [&]() {\n        std::wstring names;\n        for (const auto& f : active) {\n            if (!names.empty()) names += L\"; \";\n            names += f->spec.name + L\":\" + std::to_wstring(f->committed / 1024u) + L\"KiB\";\n        }\n        progress.update([&](Statistics& stat) { stat.activeFiles = names; });\n    };\n    try {\n        while (true) {\n            noticeStop();\n            while (!stopping && next < files.size() && active.size() < options.workers) {\n                noticeStop(); if (stopping) break;\n                progress.update([](Statistics& stat) { ++stat.attempted; });\n                auto f = openFile(options, files[next++], progress);\n                if (!f) continue;\n                if (f->spec.size == 0) { finishFile(*f, progress, false); continue; }\n                const DWORD err = beginRead(*f);\n                if (err != ERROR_SUCCESS) { finishFile(*f, progress, true, errorText(L\"ReadFile\", err)); continue; }\n                active.push_back(std::move(f));\n            }\n            for (std::size_t i = 0; i < active.size();) {\n                auto& f = *active[i];\n                if (f.stage == Stage::Delay && !f.pending) {\n                    if (stopping) { finishAt(i, false); continue; }\n                    if (Clock::now() >= f.due) {\n                        const DWORD err = beginRead(f);\n                        if (err != ERROR_SUCCESS) { finishAt(i, true, errorText(L\"ReadFile\", err)); continue; }\n                    }\n                }\n                ++i;\n            }\n            showActive();\n            if (active.empty()) { if (stopping || next == files.size()) break; else continue; }\n            // Wait on all overlapped events at once, not on any individual file.\n            std::vector<HANDLE> events; std::vector<std::size_t> indices;\n            if (!stopping) events.push_back(stopEvent.load());\n            DWORD timeout = INFINITE;\n            for (std::size_t i = 0; i < active.size(); ++i) {\n                auto& f = *active[i];\n                if (f.pending) { events.push_back(f.event.get()); indices.push_back(i); }\n                else if (f.stage == Stage::Delay) {\n                    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(f.due - Clock::now()).count();\n                    const DWORD wait = ms <= 0 ? 0u : static_cast<DWORD>(ms + 1);\n                    timeout = std::min(timeout, wait);\n                }\n            }\n            const bool hadStop = !stopping;\n            DWORD result = WaitForMultipleObjects(static_cast<DWORD>(events.size()), events.data(), FALSE, timeout);\n            if (result == WAIT_TIMEOUT) continue;\n            if (result == WAIT_FAILED) throw std::runtime_error(\"WaitForMultipleObjects failed\");\n            if (hadStop && result == WAIT_OBJECT_0) { noticeStop(); continue; }\n            const std::size_t slot = static_cast<std::size_t>(result - WAIT_OBJECT_0) - (hadStop ? 1u : 0u);\n            if (slot >= indices.size()) throw std::runtime_error(\"invalid event index\");\n            const std::size_t index = indices[slot]; auto& f = *active[index];\n            HANDLE h = f.stage == Stage::Read ? f.source.get() : f.destination.get();\n            DWORD count = 0;\n            const BOOL ok = GetOverlappedResult(h, &f.ov, &count, FALSE);\n            const DWORD err = ok ? ERROR_SUCCESS : GetLastError();\n            if (err == ERROR_IO_INCOMPLETE) continue;\n            f.pending = false;\n            noticeStop();\n            if (!ok) {\n                if (stopping && f.stage == Stage::Read && f.cancelRead && err == ERROR_OPERATION_ABORTED) finishAt(index, false);\n                else finishAt(index, true, errorText(L\"GetOverlappedResult\", err));\n                continue;\n            }\n            if (f.stage == Stage::Read) {\n                if (stopping) { finishAt(index, false); continue; }\n                if (!count || count > BLOCK_SIZE || count > f.spec.size - f.committed) { finishAt(index, true, L\"unexpected source read length\"); continue; }\n                f.blockSize = count; f.blockWritten = 0;\n                const DWORD e = beginWrite(f);\n                if (e != ERROR_SUCCESS) finishAt(index, true, errorText(L\"WriteFile\", e));\n            } else {\n                if (!count || count > f.blockSize - f.blockWritten) { finishAt(index, true, L\"unexpected destination write length\"); continue; }\n                f.committed += count; f.blockWritten += count;\n                progress.update([&](Statistics& stat) { stat.copied += count; stat.activeFiles.clear(); });\n                if (f.committed == f.spec.size || stopping) { finishAt(index, false); continue; }\n                if (f.blockWritten < f.blockSize) {\n                    // A successful short write is continued at its exact byte offset.\n                    const DWORD e = beginWrite(f);\n                    if (e != ERROR_SUCCESS) finishAt(index, true, errorText(L\"WriteFile\", e));\n                } else if (options.delayMs != 0) {\n                    f.stage = Stage::Delay; f.due = Clock::now() + std::chrono::milliseconds(options.delayMs);\n                } else {\n                    const DWORD e = beginRead(f);\n                    if (e != ERROR_SUCCESS) finishAt(index, true, errorText(L\"ReadFile\", e));\n                }\n            }\n        }\n    } catch (const std::exception&) {\n        // The defensive destructor drains outstanding I/O before releasing its\n        // data; never report an incomplete run as success.\n        active.clear();\n        progress.update([](Statistics& stat) { ++stat.failed; stat.active = 0; stat.lines.push_back(L\"ERROR scheduler aborted; retained confirmed prefixes.\"); });\n    }\n    progress.update([](Statistics& stat) { stat.activeFiles.clear(); stat.done = true; });\n}\n\nstd::wstring progressLine(const Statistics& stat) {\n    const double ratio = stat.total ? static_cast<double>(stat.copied) / static_cast<double>(stat.total) : (stat.done && !stat.failed ? 1.0 : 0.0);\n    const std::size_t filled = static_cast<std::size_t>(std::min(1.0, ratio) * 30.0);\n    std::wostringstream line;\n    line << L\"PROGRESS [\" << std::wstring(filled, L'#') << std::wstring(30 - filled, L'-') << L\"] \"\n         << std::fixed << std::setprecision(1) << ratio * 100.0 << L\"%  \" << stat.copied << L\"/\" << stat.total\n         << L\" B  active=\" << stat.active << L\" done=\" << stat.completed << L\"/\" << stat.files;\n    if (!stat.activeFiles.empty()) line << L\"  \" << stat.activeFiles;\n    return line.str();\n}\n\nbool parseOptions(int argc, wchar_t* argv[], Options& options) {\n    if (argc < 3) return false;\n    options.source = argv[1]; options.destination = argv[2];\n    for (int i = 3; i < argc; ++i) {\n        const std::wstring flag = argv[i];\n        if ((flag != L\"--workers\" && flag != L\"--delay-ms\") || i + 1 >= argc) return false;\n        const std::wstring value = argv[++i];\n        if (value.empty() || value.find_first_not_of(L\"0123456789\") != std::wstring::npos) return false;\n        unsigned long parsed = 0;\n        try { parsed = std::stoul(value); } catch (const std::exception&) { return false; }\n        if (flag == L\"--workers\") { if (parsed < 3 || parsed > 5) return false; options.workers = parsed; }\n        else { if (parsed > 1000) return false; options.delayMs = parsed; }\n    }\n    return true;\n}\n\nbool collect(const Options& options, std::vector<FileSpec>& files, std::uint64_t& total) {\n    WIN32_FIND_DATAW data{};\n    HANDLE find = FindFirstFileW((options.source / L\"*\").c_str(), &data);\n    if (find == INVALID_HANDLE_VALUE) {\n        const DWORD error = GetLastError();\n        if (error == ERROR_FILE_NOT_FOUND) return true;\n        output(L\"ERROR \" + errorText(L\"enumerate source\", error) + L\"\\n\"); return false;\n    }\n    bool valid = true;\n    do {\n        if (data.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) continue;\n        const std::uint64_t size = (static_cast<std::uint64_t>(data.nFileSizeHigh) << 32u) | data.nFileSizeLow;\n        if (size > std::numeric_limits<std::uint64_t>::max() - total || size > static_cast<std::uint64_t>(std::numeric_limits<LONGLONG>::max())) { valid = false; break; }\n        total += size; files.push_back({data.cFileName, size});\n    } while (FindNextFileW(find, &data));\n    const DWORD end = GetLastError(); FindClose(find);\n    if (!valid || end != ERROR_NO_MORE_FILES) { output(L\"ERROR source enumeration incomplete.\\n\"); return false; }\n    std::sort(files.begin(), files.end(), [](const FileSpec& a, const FileSpec& b) { return a.name < b.name; });\n    return true;\n}\n\nint wmain(int argc, wchar_t* argv[]) {\n    Options options;\n    if (!parseOptions(argc, argv, options)) {\n        output(L\"Usage: Lab-09-async.exe <source-dir> <destination-dir> [--workers 3..5] [--delay-ms 0..1000]\\n\"); return 1;\n    }\n    std::error_code ec;\n    if (!fs::is_directory(options.source, ec) || ec) { output(L\"ERROR source directory does not exist or is unreadable.\\n\"); return 1; }\n    if (!fs::exists(options.destination, ec) && !ec) (void)fs::create_directories(options.destination, ec);\n    if (ec || !fs::is_directory(options.destination, ec) || ec) { output(L\"ERROR cannot create/open destination directory.\\n\"); return 1; }\n    if (fs::equivalent(options.source, options.destination, ec) || ec) { output(L\"ERROR source and destination must be different accessible directories.\\n\"); return 1; }\n    std::vector<FileSpec> files; std::uint64_t total = 0;\n    if (!collect(options, files, total)) return 1;\n    Handle stop(CreateEventW(nullptr, TRUE, FALSE, nullptr)); Progress progress;\n    if (!stop.valid() || !progress.event.valid()) { output(L\"ERROR event creation failed.\\n\"); return 1; }\n    stopEvent.store(stop.get());\n    if (!SetConsoleCtrlHandler(controlHandler, TRUE)) { output(L\"ERROR console handler registration failed.\\n\"); stopEvent.store(nullptr); return 1; }\n    // A parent may have disabled Ctrl+C for its children. Register before enabling it.\n    if (!SetConsoleCtrlHandler(nullptr, FALSE)) {\n        SetConsoleCtrlHandler(controlHandler, FALSE);\n        stopEvent.store(nullptr);\n        output(L\"ERROR cannot enable Ctrl+C.\\n\");\n        return 1;\n    }\n    progress.stats.files = files.size(); progress.stats.total = total;\n    output(L\"Overlapped I/O | 64 KiB blocks | workers=\" + std::to_wstring(options.workers) + L\" | files=\" + std::to_wstring(files.size()) +\n           L\" | Ctrl+C saves confirmed prefixes\\n\");\n    std::thread worker(scheduler, std::cref(options), std::cref(files), std::ref(progress));\n    auto last = Clock::now() - std::chrono::milliseconds(100);\n    Statistics stat;\n    do {\n        (void)WaitForSingleObject(progress.event.get(), 100);\n        stat = progress.take();\n        for (const auto& line : stat.lines) output(line + L\"\\n\");\n        if (stat.done || Clock::now() - last >= std::chrono::milliseconds(100)) { output(progressLine(stat) + L\"\\n\"); last = Clock::now(); }\n    } while (!stat.done);\n    worker.join();\n    (void)SetConsoleCtrlHandler(controlHandler, FALSE); stopEvent.store(nullptr);\n    output(L\"SUMMARY completed=\" + std::to_wstring(stat.completed) + L\" partial=\" + std::to_wstring(stat.partial) +\n        L\" failed=\" + std::to_wstring(stat.failed) + L\" not_started=\" + std::to_wstring(stat.files - stat.attempted) +\n        L\" peak_concurrency=\" + std::to_wstring(stat.peak) + L\" bytes=\" + std::to_wstring(stat.copied) + L\"\\n\");\n    return stat.stopped ? 130 : stat.failed ? 2 : 0;\n}\n"
+    },
+    {
+      "label": "s5",
+      "title": "windows/minifilter/lab09mf.c",
+      "code": "#pragma warning(push)\n#pragma warning(disable:4324) /* WDK alignment annotations */\n#include <fltKernel.h>\n#pragma warning(pop)\n#include \"messages.h\"\n#define LAB_TAG 'fL9L'\n#define LAB_NAME_CHARS 48\nC_ASSERT(sizeof(IO_ERROR_LOG_PACKET) + LAB_NAME_CHARS * sizeof(WCHAR) < ERROR_LOG_MAXIMUM_SIZE);\nstatic PFLT_FILTER LabFilter;\nstatic PDRIVER_OBJECT LabDriver;\nstatic const UNICODE_STRING LabScope = RTL_CONSTANT_STRING(L\"\\\\Lab09-mf-Test\\\\\");\ntypedef struct _LAB_CLEANUP {\n    WCHAR Name[LAB_NAME_CHARS];\n    BOOLEAN DeletePending;\n} LAB_CLEANUP, *PLAB_CLEANUP;\nDRIVER_INITIALIZE DriverEntry;\n\n/* Name and metadata queries may recurse into the file system. */\nstatic BOOLEAN LabCanQuery(VOID)\n{\n    return KeGetCurrentIrql() == PASSIVE_LEVEL &&\n           !KeAreAllApcsDisabled() && IoGetTopLevelIrp() == NULL;\n}\n\n/* Read names only; accept immediate children of explicitly named directory. */\nstatic BOOLEAN LabGetName(PFLT_CALLBACK_DATA Data, PCFLT_RELATED_OBJECTS Objects,\n                          WCHAR Name[LAB_NAME_CHARS])\n{\n    PFLT_FILE_NAME_INFORMATION info = NULL;\n    BOOLEAN directory = TRUE, ok = FALSE;\n    UNICODE_STRING relative, tail;\n    USHORT chars, i;\n    NTSTATUS status;\n    RtlZeroMemory(Name, LAB_NAME_CHARS * sizeof(WCHAR));\n    if (!LabCanQuery() ||\n        Objects->FileObject == NULL ||\n        FlagOn(Objects->FileObject->Flags, FO_VOLUME_OPEN))\n        return FALSE;\n    status = FltGetFileNameInformation(Data,\n        FLT_FILE_NAME_NORMALIZED | FLT_FILE_NAME_QUERY_DEFAULT, &info);\n    if (!NT_SUCCESS(status)) return FALSE;\n    if (!NT_SUCCESS(FltParseFileNameInformation(info)) ||\n        info->Name.Length <= info->Volume.Length || info->Name.Buffer == NULL)\n        goto done;\n    relative.Buffer = info->Name.Buffer + info->Volume.Length / sizeof(WCHAR);\n    relative.Length = relative.MaximumLength =\n        (USHORT)(info->Name.Length - info->Volume.Length);\n    /* Exact spelling rejects similar paths even on case-sensitive directories. */\n    if (!RtlPrefixUnicodeString(&LabScope, &relative, FALSE) ||\n        relative.Length <= LabScope.Length) goto done;\n    tail.Buffer = relative.Buffer + LabScope.Length / sizeof(WCHAR);\n    tail.Length = tail.MaximumLength = (USHORT)(relative.Length - LabScope.Length);\n    chars = tail.Length / sizeof(WCHAR);\n    for (i = 0; i < chars; ++i) {\n        WCHAR ch = tail.Buffer[i];\n        if (ch == L'\\\\' || ch == L'/' || ch == L':' || ch < 32) goto done;\n    }\n    status = FltIsDirectory(Objects->FileObject, Objects->Instance, &directory);\n    if (!NT_SUCCESS(status) || directory) goto done;\n    if (chars >= LAB_NAME_CHARS) {\n        RtlCopyMemory(Name, tail.Buffer, (LAB_NAME_CHARS - 4) * sizeof(WCHAR));\n        Name[LAB_NAME_CHARS-4] = L'.';\n        Name[LAB_NAME_CHARS-3] = L'.';\n        Name[LAB_NAME_CHARS-2] = L'.';\n    } else RtlCopyMemory(Name, tail.Buffer, tail.Length);\n    ok = TRUE;\ndone:\n    FltReleaseFileNameInformation(info);\n    return ok;\n}\n\n/* System log supplies TimeCreated; operation is in the message resource. */\nstatic VOID LabLog(NTSTATUS Code, UCHAR Major, PCWSTR Name)\n{\n    size_t chars = 0, bytes;\n    PIO_ERROR_LOG_PACKET packet;\n    while (chars < LAB_NAME_CHARS && Name[chars] != L'\\0') ++chars;\n    if (chars == LAB_NAME_CHARS) return;\n    /* Allocate the full documented header, then the terminated insertion string. */\n    bytes = sizeof(IO_ERROR_LOG_PACKET) +\n            (chars + 1) * sizeof(WCHAR);\n    if (bytes >= ERROR_LOG_MAXIMUM_SIZE || bytes > MAXUCHAR) return;\n    packet = IoAllocateErrorLogEntry(LabDriver, (UCHAR)bytes);\n    if (packet == NULL) return; /* Never obstruct application I/O. */\n    RtlZeroMemory(packet, bytes);\n    packet->MajorFunctionCode = Major;\n    packet->ErrorCode = Code;\n    packet->FinalStatus = STATUS_SUCCESS;\n    packet->NumberOfStrings = 1;\n    packet->StringOffset = (USHORT)sizeof(IO_ERROR_LOG_PACKET);\n    RtlCopyMemory((PUCHAR)packet + packet->StringOffset,\n                  Name, (chars + 1) * sizeof(WCHAR));\n    IoWriteErrorLogEntry(packet);\n}\n\nstatic FLT_PREOP_CALLBACK_STATUS LabPreCreate(PFLT_CALLBACK_DATA Data,\n    PCFLT_RELATED_OBJECTS Objects, PVOID *CompletionContext)\n{\n    UNREFERENCED_PARAMETER(Data); UNREFERENCED_PARAMETER(Objects);\n    *CompletionContext = NULL;\n    return FLT_PREOP_SUCCESS_WITH_CALLBACK;\n}\n\nstatic FLT_POSTOP_CALLBACK_STATUS LabPostCreate(PFLT_CALLBACK_DATA Data,\n    PCFLT_RELATED_OBJECTS Objects, PVOID CompletionContext, FLT_POST_OPERATION_FLAGS Flags)\n{\n    WCHAR name[LAB_NAME_CHARS];\n    UNREFERENCED_PARAMETER(CompletionContext);\n    if (!FlagOn(Flags, FLTFL_POST_OPERATION_DRAINING) &&\n        NT_SUCCESS(Data->IoStatus.Status) && Data->IoStatus.Status != STATUS_REPARSE &&\n        Data->IoStatus.Information == FILE_CREATED && LabGetName(Data, Objects, name))\n        LabLog(LAB09_CREATE, IRP_MJ_CREATE, name);\n    return FLT_POSTOP_FINISHED_PROCESSING;\n}\n\nstatic FLT_PREOP_CALLBACK_STATUS LabPreCleanup(PFLT_CALLBACK_DATA Data,\n    PCFLT_RELATED_OBJECTS Objects, PVOID *CompletionContext)\n{\n    WCHAR name[LAB_NAME_CHARS];\n    FILE_STANDARD_INFORMATION standard;\n    PLAB_CLEANUP entry;\n    BOOLEAN deletePending;\n    NTSTATUS status;\n    *CompletionContext = NULL;\n    if (!LabGetName(Data, Objects, name) || !LabCanQuery())\n        return FLT_PREOP_SUCCESS_NO_CALLBACK;\n    /* Capture name before cleanup; DeletePending indicates intent only. */\n    RtlZeroMemory(&standard, sizeof(standard));\n    status = FltQueryInformationFile(Objects->Instance, Objects->FileObject,\n        &standard, sizeof(standard), FileStandardInformation, NULL);\n    deletePending = (BOOLEAN)(NT_SUCCESS(status) && standard.DeletePending);\n    entry = ExAllocatePool2(POOL_FLAG_NON_PAGED, sizeof(*entry), LAB_TAG);\n    if (entry == NULL) return FLT_PREOP_SUCCESS_NO_CALLBACK;\n    RtlCopyMemory(entry->Name, name, sizeof(entry->Name));\n    entry->DeletePending = (BOOLEAN)\n        (deletePending ||\n        FlagOn(Objects->FileObject->Flags, FO_DELETE_ON_CLOSE));\n    *CompletionContext = entry;\n    return FLT_PREOP_SUCCESS_WITH_CALLBACK;\n}\nstatic FLT_POSTOP_CALLBACK_STATUS LabPostCleanup(PFLT_CALLBACK_DATA Data,\n    PCFLT_RELATED_OBJECTS Objects, PVOID CompletionContext, FLT_POST_OPERATION_FLAGS Flags)\n{\n    PLAB_CLEANUP entry = (PLAB_CLEANUP)CompletionContext;\n    UNREFERENCED_PARAMETER(Objects);\n    if (entry != NULL) {\n        if (!FlagOn(Flags, FLTFL_POST_OPERATION_DRAINING) &&\n            NT_SUCCESS(Data->IoStatus.Status))\n            LabLog(entry->DeletePending ? LAB09_DELETE_PENDING : LAB09_CLEANUP,\n                   IRP_MJ_CLEANUP, entry->Name);\n        ExFreePoolWithTag(entry, LAB_TAG);\n    }\n    return FLT_POSTOP_FINISHED_PROCESSING;\n}\nstatic NTSTATUS LabInstanceSetup(PCFLT_RELATED_OBJECTS Objects, FLT_INSTANCE_SETUP_FLAGS Flags,\n    DEVICE_TYPE VolumeDeviceType, FLT_FILESYSTEM_TYPE VolumeFilesystemType)\n{\n    UNREFERENCED_PARAMETER(Objects);\n    if (FlagOn(Flags, FLTFL_INSTANCE_SETUP_AUTOMATIC_ATTACHMENT) ||\n        VolumeDeviceType != FILE_DEVICE_DISK_FILE_SYSTEM ||\n        VolumeFilesystemType != FLT_FSTYPE_NTFS)\n        return STATUS_FLT_DO_NOT_ATTACH;\n    return STATUS_SUCCESS;\n}\nstatic NTSTATUS LabInstanceQueryTeardown(PCFLT_RELATED_OBJECTS Objects,\n    FLT_INSTANCE_QUERY_TEARDOWN_FLAGS Flags)\n{\n    UNREFERENCED_PARAMETER(Objects); UNREFERENCED_PARAMETER(Flags);\n    return STATUS_SUCCESS;\n}\nstatic NTSTATUS LabUnload(FLT_FILTER_UNLOAD_FLAGS Flags)\n{\n    UNREFERENCED_PARAMETER(Flags);\n    FltUnregisterFilter(LabFilter);\n    LabFilter = NULL;\n    return STATUS_SUCCESS;\n}\nstatic const FLT_OPERATION_REGISTRATION LabOperations[] = {\n    {IRP_MJ_CREATE, 0, LabPreCreate, LabPostCreate, NULL},\n    {IRP_MJ_CLEANUP, 0, LabPreCleanup, LabPostCleanup, NULL},\n    {IRP_MJ_OPERATION_END}\n};\nstatic const FLT_REGISTRATION LabRegistration = {\n    sizeof(FLT_REGISTRATION), FLT_REGISTRATION_VERSION, 0,\n    NULL, LabOperations, LabUnload, LabInstanceSetup, LabInstanceQueryTeardown,\n    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL\n};\nNTSTATUS DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)\n{\n    NTSTATUS status;\n    UNREFERENCED_PARAMETER(RegistryPath);\n    LabDriver = DriverObject;\n    status = FltRegisterFilter(DriverObject, &LabRegistration, &LabFilter);\n    if (!NT_SUCCESS(status)) return status;\n    status = FltStartFiltering(LabFilter);\n    if (!NT_SUCCESS(status)) {\n        FltUnregisterFilter(LabFilter);\n        LabFilter = NULL;\n    }\n    return status;\n}\n"
+    }
+  ]
+}

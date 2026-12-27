@@ -1,0 +1,187 @@
+Native MSVC x64 /std:c++17 /EHsc /W4 /WX /utf-8; 27.12.2026 fresh acceptance.
+Lab-09a.cpp SHA256=11926C8742CF9B3195CAEB17998FA0364E0845ECE66C057F44103A3C52B3C9C6
+Lab-09b.cpp SHA256=A18888D939AA274D34EFC3548A12FF40707A198E8618A866058E40244D0FF40B
+Lab-09c.cpp SHA256=AB42BD0CEEED4DABEA2788D64B70A1B77DAA0CAAE88370F155B8093221F3D654
+Lab-09-async.cpp SHA256=E4DAA79AFDF4EAD2D92A6030488C01179D7EF0F000FAB54E597D7738F864218E
+LAB09_WINDOWS_USERMODE_PASS
+LAB09B_API_PASS
+Async regression:
+PASS normal: 7 first-level files (0 bytes, exact 64 KiB, 64 KiB+1, Unicode filename), SHA-256 equal, peak 4; destination created.
+PASS collision: existing sentinel unchanged, other six files hash match, peak 3, exit 2.
+PASS argument errors: missing source, same directory, invalid concurrency.
+PASS real Ctrl+C (parent ignore=False): 5 exact nonempty prefixes; 3 not started, exit 130.
+PASS real Ctrl+C (parent ignore=True): 5 exact nonempty prefixes; 3 not started, exit 130.
+ALL CHECKS PASSED
+Temporary synthetic fixtures removed; logs retained.
+
+Watcher real Ctrl+C regression:
+Dedicated hidden console contained exactly test launcher and copy process; real CTRL_C_EVENT sent.
+Directory: C:\Users\timof\AppData\Local\Temp\lab09-watch-regression-zrgy5m_t
+Watching first level; Ctrl+C to stop; all 8 WinAPI filter flags.
+Watcher closed.
+
+PASS watcher real Ctrl+C parent ignore=False, exit=0
+Dedicated hidden console contained exactly test launcher and copy process; real CTRL_C_EVENT sent.
+Directory: C:\Users\timof\AppData\Local\Temp\lab09-watch-regression-t7__3yn5
+Watching first level; Ctrl+C to stop; all 8 WinAPI filter flags.
+Watcher closed.
+
+PASS watcher real Ctrl+C parent ignore=True, exit=0
+LAB09C_CTRL_C_REGRESSION_PASS
+
+Live capture acceptance 2026-12-27: 16 actual console captures on run-f2913e at 2096px native width, visually reviewed and OCR en-US/ru. Three previously verified Process Explorer captures retained.
+win09a-text.png 2096x458 SHA256=a6ee545e3e2f4a076cf2b5a9cb1c0700e11b259b4ee7530d1105f7d74308c04c
+win09a-binary.png 2096x682 SHA256=f951adb466a3c05c652e7ee57f525023822b7aeeba2f2537e7a215bd00e91cdc
+win09a-types.png 2096x990 SHA256=169434cb5d6bc143b19ea2957846a6a6279ebd39ff0880ed9c6c328953bb8d0f
+win09a-errors.png 2096x570 SHA256=7777a26c3f07269baa6252cfb4fdf0557922dab878632d9e734e085cfb874628
+win09b-add.png 2096x850 SHA256=84a345e19736239bab5dda1134d99c56d4a662104e71135c86f877ae6a98e784
+win09b-remove.png 2096x794 SHA256=bd7202fff66e0448d8957489d1ac8297a73299275fd5440fda8d1e7e7db3b57f
+win09b-close.png 2096x710 SHA256=ff868690289feb96f3c2be19059976dbb7a14209c6f1314f03e9e893f7436059
+win09b-empty.png 2096x850 SHA256=75374678aa38277f9a2a0a10fa713c239126596a5f80c1e9bd2906eff0255eb1
+win09b-api.png 2096x486 SHA256=98bfa3112180fd8a23aff6beec078dce8994302ad460006986a3b3dcdcee08c1
+win09b-handle-before.png 1720x450 SHA256=ad53f3b2998c53334d0693c00c116ca63efae163de46aa87a0863580da66f8c9
+win09b-handle-open.png 1720x450 SHA256=89cb0fe48e3790cee6d2168423ce191ef3e565775dfa8f074dec3f285aeecf49
+win09b-handle-closed.png 1720x450 SHA256=0afa57a46a7f24f414381db228dbbdf12abda413a3b89b122377d14b26161525
+win09c-events.png 2096x542 SHA256=5d3054f0dbd64f378428a4e3f0d76076d1f2cb74f1acaf9b31e928c91bf5ce49
+win09c-errors.png 2096x374 SHA256=4d77063cf9ecf07137a582708fb060ff1840d7510a87424e8025049637923446
+win09async-normal.png 2096x1046 SHA256=805820ae1a1141fdbe41bf362223af21a14d4da23aeb145c307e1d674f939dba
+win09async-collision.png 2096x794 SHA256=46f55f8271929a384281c2b31450a2b7fb329c196df3f5a0f6845fabf8933453
+win09async-interrupt.png 2096x682 SHA256=354d7d1f663a078f7f7ba351f794ed4cec48c0b57fd1a0f8e6fce820e138e6b9
+win09async-summary.png 2096x318 SHA256=414f35c476d85b14cc8ca61380c8a6a6e25f33a13f12d3dccd70384a1a706b99
+win09mf-build.png 2096x822 SHA256=da2f5ba99805025a7eb33b1a8a7bf670fa86f127861f6daf18fba75ed4195a77
+--- win09async-normal ---
+
+C:\Users\User-6d4ec851\OS5\Lab9\run-f2913e>Lab-09-async.exe demo\src demo\copy --workers 4 --delay-ms 3
+Overlapped I/O | 64 KiB blocks | workers=4 | files=8 | Ctrl+C saves confirmed prefixes
+PROGRESS [------------------------------] 0.0%  0/33554432 B  active=0 done=0/8
+START file-01.bin  4194304 bytes; active=1
+START file-02.bin  4194304 bytes; active=2
+START file-03.bin  4194304 bytes; active=3
+START file-04.bin  4194304 bytes; active=4
+PROGRESS [######------------------------] 21.9%  7340032/33554432 B  active=4 done=0/8  file-01.bin:1792KiB; file-02.bin:1792KiB; file-03.bin:1792KiB; file-04.b
+in:1792KiB
+PROGRESS [#############-----------------] 44.5%  14942208/33554432 B  active=4 done=0/8  file-01.bin:3648KiB; file-02.bin:3648KiB; file-03.bin:3648KiB; file-04.
+bin:3648KiB
+DONE  file-01.bin  4194304 / 4194304 bytes
+START file-05.bin  4194304 bytes; active=4
+DONE  file-02.bin  4194304 / 4194304 bytes
+START file-06.bin  4194304 bytes; active=4
+DONE  file-03.bin  4194304 / 4194304 bytes
+START file-07.bin  4194304 bytes; active=4
+DONE  file-04.bin  4194304 / 4194304 bytes
+START file-08.bin  4194304 bytes; active=4
+PROGRESS [##################------------] 63.3%  21233664/33554432 B  active=4 done=4/8  file-05.bin:1088KiB; file-06.bin:1088KiB; file-07.bin:1088KiB; file-08.
+bin:1088KiB
+PROGRESS [#########################-----] 85.9%  28835840/33554432 B  active=4 done=4/8  file-05.bin:2944KiB; file-06.bin:2944KiB; file-07.bin:2944KiB; file-08.
+bin:2944KiB
+DONE  file-05.bin  4194304 / 4194304 bytes
+DONE  file-06.bin  4194304 / 4194304 bytes
+DONE  file-07.bin  4194304 / 4194304 bytes
+DONE  file-08.bin  4194304 / 4194304 bytes
+PROGRESS [##############################] 100.0%  33554432/33554432 B  active=0 done=8/8
+SUMMARY completed=8 partial=0 failed=0 not_started=0 peak_concurrency=4 bytes=33554432
+
+C:\Users\User-6d4ec851\OS5\Lab9\run-f2913e>echo Exit code: 0
+Exit code: 0
+
+--- win09async-collision ---
+
+C:\Users\User-6d4ec851\OS5\Lab9\run-f2913e>Lab-09-async.exe demo\src demo\collision --workers 3
+Overlapped I/O | 64 KiB blocks | workers=3 | files=8 | Ctrl+C saves confirmed prefixes
+PROGRESS [------------------------------] 0.0%  0/33554432 B  active=0 done=0/8
+ERROR  file-01.bin  create destination (existing files are preserved) (Win32 error 80)
+START file-02.bin  4194304 bytes; active=1
+START file-03.bin  4194304 bytes; active=2
+START file-04.bin  4194304 bytes; active=3
+DONE  file-02.bin  4194304 / 4194304 bytes
+START file-05.bin  4194304 bytes; active=3
+DONE  file-03.bin  4194304 / 4194304 bytes
+START file-06.bin  4194304 bytes; active=3
+DONE  file-04.bin  4194304 / 4194304 bytes
+START file-07.bin  4194304 bytes; active=3
+DONE  file-05.bin  4194304 / 4194304 bytes
+START file-08.bin  4194304 bytes; active=3
+DONE  file-06.bin  4194304 / 4194304 bytes
+DONE  file-07.bin  4194304 / 4194304 bytes
+DONE  file-08.bin  4194304 / 4194304 bytes
+PROGRESS [##########################----] 87.5%  29360128/33554432 B  active=0 done=7/8
+SUMMARY completed=7 partial=0 failed=1 not_started=0 peak_concurrency=3 bytes=29360128
+
+C:\Users\User-6d4ec851\OS5\Lab9\run-f2913e>echo Exit code: 2
+Exit code: 2
+
+--- win09async-interrupt ---
+Working directory: C:\Users\User-6d4ec851\OS5\Lab9\run-f2913e
+Command: Lab-09-async.exe demo\src demo\partial --workers 5 --delay-ms 100
+Overlapped I/O | 64 KiB blocks | workers=5 | files=8 | Ctrl+C saves confirmed prefixes
+PROGRESS [------------------------------] 0.0%  0/33554432 B  active=0 done=0/8
+START file-01.bin  4194304 bytes; active=1
+START file-02.bin  4194304 bytes; active=2
+START file-03.bin  4194304 bytes; active=3
+START file-04.bin  4194304 bytes; active=4
+START file-05.bin  4194304 bytes; active=5
+PROGRESS [------------------------------] 1.0%  327680/33554432 B  active=5 done=0/8  file-01.bin:64KiB; file-02.bin:64KiB; file-03.bin:64KiB; file-04.bin:64KiB
+; file-05.bin:64KiB
+STOP  Ctrl+C / Ctrl+Break: stop scheduling; drain writes, cancel reads.
+PARTIAL  file-01.bin  131072 / 4194304 bytes
+PARTIAL  file-02.bin  131072 / 4194304 bytes
+PARTIAL  file-03.bin  131072 / 4194304 bytes
+PARTIAL  file-04.bin  131072 / 4194304 bytes
+PARTIAL  file-05.bin  131072 / 4194304 bytes
+PROGRESS [------------------------------] 2.0%  655360/33554432 B  active=0 done=0/8
+SUMMARY completed=0 partial=5 failed=0 not_started=3 peak_concurrency=5 bytes=655360
+Exit code: 130
+
+--- win09async-summary ---
+
+C:\Users\User-6d4ec851\OS5\Lab9\run-f2913e>pwsh.exe -NoLogo -NoProfile -File .\demo.ps1 Verify
+PASS copy (8 files checked)
+PASS collision (8 files checked)
+
+C:\Users\User-6d4ec851\OS5\Lab9\run-f2913e>pwsh.exe -NoLogo -NoProfile -File .\demo.ps1 VerifyPartial
+PASS 5 exact non-empty prefixes, 3 files not started.
+
+--- win09c-events ---
+Working directory: C:\Users\User-6d4ec851\OS5\Lab9\run-f2913e
+Command: Lab-09c.exe demo\watch
+Directory: demo\watch
+  nested [directory]
+  original.txt
+Watching first level; Ctrl+C to stop; all 8 WinAPI filter flags.
+Command: pwsh.exe -NoLogo -NoProfile -File .\demo.ps1 Events
+Event: FILE_ACTION_ADDED name="note-b18bc8a7.txt"
+Event: FILE_ACTION_MODIFIED name="note-b18bc8a7.txt"
+Event: FILE_ACTION_MODIFIED name="note-b18bc8a7.txt"
+Event: FILE_ACTION_RENAMED_OLD_NAME name="note-b18bc8a7.txt"
+Event: FILE_ACTION_RENAMED_NEW_NAME name="renamed-b18bc8a7.txt"
+Event: FILE_ACTION_REMOVED name="renamed-b18bc8a7.txt"
+Watcher closed.
+Exit code: 0
+
+--- win09mf-build ---
+
+C:\Users\User-6d4ec851\OS5\Lab9\run-f2913e>pwsh.exe -NoLogo -NoProfile -File .\mf-build-demo.ps1
+lab09mf.c
+Validating Lab09Mf.inf
+INF is VALID
+Signability test complete.
+Errors:
+None
+Warnings:
+None
+Catalog generation complete.
+8664 machine (x64)
+1 subsystem (Native)
+
+Name        Length
+----        ------
+lab09mf.cat   1034
+Lab09Mf.inf   1187
+Lab09Mf.sys   9728
+
+
+   Status
+   ------
+NotSigned
+Build only. Driver not installed or loaded.
+
