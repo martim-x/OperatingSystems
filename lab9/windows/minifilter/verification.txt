@@ -306,5 +306,6 @@ Path      : C:\Users\timof\AppData\Local\Temp\lab9-mf-wdk-20261226\safety-audit-
 
 Status : NotSigned
 
-VM test script: not executed
-Runtime: NOT TESTED. No host driver loaded or security settings changed.
+VM test script: not executed during THIS HOST BUILD CHECK. No host driver loaded or security settings changed.
+
+Later isolated-clone guest runtime: PASS, 2026-12-27. Actual first/final CSV and EVTX, transcripts and checksums: evidence/README.md. Host build evidence above remains unchanged; no host runtime was attempted.

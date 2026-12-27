@@ -1,0 +1,142 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261227214455
+Username: WIN11-ORACLE12\tim
+RunAs User: WIN11-ORACLE12\tim
+Configuration Name: 
+Machine: WIN11-ORACLE12 (Microsoft Windows NT 10.0.26200.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File D:\Closeout-Lab9.ps1
+Process ID: 6736
+PSVersion: 5.1.26100.8457
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.8457
+BuildVersion: 10.0.26100.8457
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Lab9MfSafetyTest-20261227\Closeout-transcript.txt
+ISOLATED_CLONE_UUID=64D7FC71-951C-4796-8297-AE69BFE87EA8 MODEL=VirtualBox
+
+Windows Boot Loader
+-------------------
+identifier              {current}
+device                  partition=C:
+path                    \WINDOWS\system32\winload.efi
+description             Windows 11
+locale                  ru-RU
+inherit                 {bootloadersettings}
+recoverysequence        {fcb3a517-6360-11f1-9be4-95e910a767b4}
+displaymessageoverride  Recovery
+recoveryenabled         Yes
+testsigning             Yes
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+osdevice                partition=C:
+systemroot              \WINDOWS
+resumeobject            {fcb3a515-6360-11f1-9be4-95e910a767b4}
+nx                      OptIn
+bootmenupolicy          Standard
+NATIVE_EXIT=0
+PASS: Prior evidence exists: WritableTest-transcript.txt
+PRESERVED_SHA256=8B6F5FF5BF2FA113ABE5592C44BE39299BC1C3E8EA121837660F3FD311F7F283 WritableTest-transcript.txt
+PASS: Prior evidence exists: DispositionTest-transcript.txt
+PRESERVED_SHA256=7E58C149F948271C5B69C72385564E21EF1AEE510F47A55C172FBEECB656D1B4 DispositionTest-transcript.txt
+PASS: Prior evidence exists: Complete-transcript.txt
+PRESERVED_SHA256=0E892CAA79B458E29EFD3C015C7F363E0156103CCEE9A75C98DE0E421FC600CA Complete-transcript.txt
+PASS: Prior evidence exists: first-runtime-events.csv
+PRESERVED_SHA256=5AEFF7C2AC635B4A5EC83A8A001A6F7DDEE185F64C002278B1B0D89474175A7B first-runtime-events.csv
+PASS: Prior evidence exists: first-runtime-Lab09Mf.evtx
+PRESERVED_SHA256=A57AC92DD7FCC039C19D4F3E3E9AEEF7FEC1113344E97066A51160A4D979C13E first-runtime-Lab09Mf.evtx
+PASS: Prior check verified: PASS: First-run CSV and EVTX each contain 5 actual events
+PASS: Prior check verified: PASS: First CREATE/CLEANUP deleted file
+PASS: Prior check verified: PASS: Actual first deleted file remains absent
+PASS: Prior check verified: PASS: No nested or outside events in first runtime
+PASS: Prior check verified: PASS: Previously published oem5.inf and Lab09Mf driver package absent
+PASS: Prior closeout transcript unchanged
+
+Filter Name                     Num Instances    Altitude    Frame
+------------------------------  -------------  ------------  -----
+bindflt                                 1       409800         0
+UCPD                                    7       385250.5       0
+WdFilter                                7       328010         0
+applockerfltr                           6       265000         0
+storqosflt                              0       244000         0
+wcifs                                   0       189900         0
+CldFlt                                  0       180451         0
+bfs                                     9       150000         0
+FileCrypt                               0       141100         0
+luafv                                   1       135000         0
+UnionFS                                 0       130850         0
+npsvctrig                               1        46000         0
+Wof                                     4        40700         0
+FileInfo                                7        40500         0
+NATIVE_EXIT=0
+PASS: Lab09Mf filter and altitude absent
+PASS: Previously published oem5.inf and Lab09Mf driver package absent
+PASS: Exact residual Type=2
+PASS: Exact residual Start=3/4
+PASS: Exact residual ImagePath
+PASS: Exact residual DisplayName
+PASS: Exact residual dependency only FltMgr
+CIM_ENTRY_PRESENT=False
+GET_SERVICE_STATUS=Stopped
+
+SERVICE_NAME: Lab09Mf 
+        TYPE               : 2  FILE_SYSTEM_DRIVER  
+        STATE              : 1  STOPPED 
+        WIN32_EXIT_CODE    : 1077  (0x435)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+NATIVE_EXIT=0
+PASS: SCM entry has exact verified registry identity
+SCM_NUMERIC_STOPPED=True GET_SERVICE_STOPPED=True
+PASS: SCM confirms stopped and no contradictory status
+sc.exe delete Lab09Mf
+[SC] DeleteService SUCCESS
+NATIVE_EXIT=0
+[SC] EnumQueryServicesStatus:OpenService FAILED 1060:
+
+The specified service does not exist as an installed service.
+NATIVE_EXIT=1060
+SCM_ABSENT=True REGISTRY_KEY_ABSENT=True
+
+Filter Name                     Num Instances    Altitude    Frame
+------------------------------  -------------  ------------  -----
+bindflt                                 1       409800         0
+UCPD                                    7       385250.5       0
+WdFilter                                7       328010         0
+applockerfltr                           6       265000         0
+storqosflt                              0       244000         0
+wcifs                                   0       189900         0
+CldFlt                                  0       180451         0
+bfs                                     9       150000         0
+FileCrypt                               0       141100         0
+luafv                                   1       135000         0
+UnionFS                                 0       130850         0
+npsvctrig                               1        46000         0
+Wof                                     4        40700         0
+FileInfo                                7        40500         0
+NATIVE_EXIT=0
+PASS: Lab09Mf filter and altitude absent
+PASS: Previously published oem5.inf and Lab09Mf driver package absent
+PASS: No later events since first test unloaded
+PASS: Exact test directory present
+PASS: Test directory not reparse point
+PASS: Unique new file created after unload
+PASS: No Lab09Mf event after unload
+wevtutil.exe epl System X:\Lab9Evidence\closeout-final-Lab09Mf.evtx /q:*[System[Provider[@Name='Lab09Mf']]] /ow:false
+NATIVE_EXIT=0
+PASS: First evidence unchanged: WritableTest-transcript.txt
+PASS: First evidence unchanged: DispositionTest-transcript.txt
+PASS: First evidence unchanged: Complete-transcript.txt
+PASS: First evidence unchanged: first-runtime-events.csv
+PASS: First evidence unchanged: first-runtime-Lab09Mf.evtx
+ADDITIONAL_2307_INTENT_MARKER_NOT_OBSERVED (nonrequired; actual deletion and CLEANUP verified)
+LAB09_MF_WINDOWS_ASSIGNMENT_ACCEPTANCE_PASS
+**********************
+Windows PowerShell transcript end
+End time: 20261227214508
+**********************

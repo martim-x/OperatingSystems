@@ -1,0 +1,614 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261227201058
+Username: WIN11-ORACLE12\tim
+RunAs User: WIN11-ORACLE12\tim
+Configuration Name: 
+Machine: WIN11-ORACLE12 (Microsoft Windows NT 10.0.26200.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File D:\WritableTest-Lab9.ps1
+Process ID: 7516
+PSVersion: 5.1.26100.8457
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.8457
+BuildVersion: 10.0.26100.8457
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Lab9MfSafetyTest-20261227\WritableTest-transcript.txt
+ISOLATED_CLONE_UUID=64D7FC71-951C-4796-8297-AE69BFE87EA8 MODEL=VirtualBox
+
+Windows Boot Loader
+-------------------
+identifier              {current}
+device                  partition=C:
+path                    \WINDOWS\system32\winload.efi
+description             Windows 11
+locale                  ru-RU
+inherit                 {bootloadersettings}
+recoverysequence        {fcb3a517-6360-11f1-9be4-95e910a767b4}
+displaymessageoverride  Recovery
+recoveryenabled         Yes
+testsigning             Yes
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+osdevice                partition=C:
+systemroot              \WINDOWS
+resumeobject            {fcb3a515-6360-11f1-9be4-95e910a767b4}
+nx                      OptIn
+bootmenupolicy          Standard
+NATIVE_EXIT=0
+
+Filter Name                     Num Instances    Altitude    Frame
+------------------------------  -------------  ------------  -----
+bindflt                                 1       409800         0
+UCPD                                    8       385250.5       0
+WdFilter                                8       328010         0
+applockerfltr                           7       265000         0
+storqosflt                              0       244000         0
+wcifs                                   0       189900         0
+CldFlt                                  0       180451         0
+bfs                                    10       150000         0
+FileCrypt                               0       141100         0
+luafv                                   1       135000         0
+UnionFS                                 0       130850         0
+npsvctrig                               1        46000         0
+Wof                                     4        40700         0
+FileInfo                                8        40500         0
+NATIVE_EXIT=0
+
+
+Number       : 1
+FriendlyName : VBOX HARDDISK
+SerialNumber : VBeafd2923-949e637d
+UniqueId     :      ATAVBOX HARDDISK
+Size         : 2147483648
+IsBoot       : False
+IsSystem     : False
+
+
+
+
+
+DriveLetter     : X
+FileSystemLabel : LAB9TEST
+FileSystem      : NTFS
+UniqueId        : \\?\Volume{690bf14d-659b-4adb-936a-098cb1a986fb}\
+Size            : 2130636800
+SizeRemaining   : 2111049728
+
+
+
+SHA256 Lab09Mf.sys 1A160AAB261B6B7B2CB9CE3A369DF95EBE7DCC539E6ECA0C770264EC5AF7EAA9
+SHA256 Lab09Mf.inf 3AFAEB7FAC3FA12F7C8FC0FC5FA63251E8899D4682A6C0C8CC0B27870933B934
+SHA256 lab09mf.cat 0839D9B62088328EE4BE5DB6E562F7353585CAC8A655DD347A6D222950CED4AA
+TEST_CERT_SUBJECT=CN=Lab9 MF disposable clone test only
+TEST_CERT_THUMBPRINT=07C567EDA9187B247083D1138E1537635FAF334E
+TEST_CERT_VALID_TO=12/29/2026 19:42:24
+TRUSTED_PUBLISHER_PHYSICAL_KEY_EXISTS=True
+TRUSTED_PUBLISHER_POLICY_PATHS_PRESENT=
+DOMAIN_MEMBER=False
+certutil.exe -store TrustedPublisher 07C567EDA9187B247083D1138E1537635FAF334E
+TrustedPublisher "?????????? ????????"
+================ ?????????? 0 ================
+???????? ?????: 4ede86a654bc41b24800f058b4492e8e
+?????????: CN=Lab9 MF disposable clone test only
+ NotBefore: 12/27/2026 7:32 PM
+ NotAfter: 12/29/2026 7:42 PM
+???????: CN=Lab9 MF disposable clone test only
+??????? ????????????? ????????? ?????
+???????? ??????????: ??????? ????????? ? ???????????
+??? ???????????(sha1): 07c567eda9187b247083d1138e1537635faf334e
+??? ?????????? ? ?????????? ?????
+  ????????? = Microsoft Software Key Storage Provider
+  ??????? ??? ??????????: te-610aab83-955f-4dee-9850-f440959ec6f5
+  ?????????? ??? ??????????: 162804046e58574dce26df50afbf07a6_28f90038-5659-4071-8f9b-8a2f9be0ca8e
+  ??????: ??????????? ???????? ????????????? ?????: CERT_KEY_IDENTIFIER_PROP_ID
+???????? ???? ?? ???????? ???????? ? ??????? ???????? ??????
+???? ?????????? ???????
+CertUtil: -store ù ??????? ??????? ?????????.
+NATIVE_EXIT=0
+READONLY_X509_STORE_MATCH=07C567EDA9187B247083D1138E1537635FAF334E
+FRESH_PS_PROVIDER_MATCH=True
+EXACT_TEST_CERT_TRUST_PASS
+SHA256 Lab09Mf.sys 1A160AAB261B6B7B2CB9CE3A369DF95EBE7DCC539E6ECA0C770264EC5AF7EAA9
+SHA256 Lab09Mf.inf 3AFAEB7FAC3FA12F7C8FC0FC5FA63251E8899D4682A6C0C8CC0B27870933B934
+SHA256 Resume-original-catalog.cat 0839D9B62088328EE4BE5DB6E562F7353585CAC8A655DD347A6D222950CED4AA
+SHA256 Inf2Cat.exe B594728D38B271979367ABC8060A971B8E42422738009BE126710B1F5DD0FCBC
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.Cabinets.dll 0E6CFFC7B944B1357A7FEFE6FCE63221462CA06EAEF3D4CAD73ADC6D19F6B290
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.Catalogs.dll 7117E47751B1847BB7689275877494A1E3F3F89CCBAABA0D8C5F129B33B897D5
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.InfReader.dll EB390CE8B00FDE9240351DE0AD4220885E5F8C0F23ED9E49442DFBEE76C27753
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.SubmissionBuilder.dll 3F3BFA00C54420BD5D4DB1E863B13A4029E0B4949C3504E13A9B412AE5842A18
+SHA256 WindowsProtectedFiles.xml B6DCF5D577C4EB96A63DBA8E8F952CC9A1B6E7C21C6C5784AEC82B261ABEC640
+SHA256 appxpackaging.dll DFD97CB53F559227927A3209B302C38B29B014FC0F025C9162736430240F9D51
+SHA256 appxsip.dll 69CF9267428FE86D596DD3E4C423089CFFB399147B5FB549A7D150830950F0A5
+SHA256 Microsoft.Windows.Build.Appx.AppxPackaging.dll.manifest F75D57FC67FDC20A80F0A309250E34F76F74F89533B74422BE09EECB9E184A2F
+SHA256 Microsoft.Windows.Build.Appx.AppxSip.dll.manifest BF9DADC2A05E46F479F8BDC4EBDA515682449CFE04794AFB9B8A9CF12EDF7F4E
+SHA256 Microsoft.Windows.Build.Appx.OpcServices.dll.manifest 7BABCE6A576B434C71B93797AC6968963A9C23FEEA56D8D45FAEEAA8175907EC
+SHA256 Microsoft.Windows.Build.Signing.mssign32.dll.manifest E0C65F5B5F5AE116ABBB566DC7DDF95B666FC9A7F327AFA67502100954D8D713
+SHA256 Microsoft.Windows.Build.Signing.wintrust.dll.manifest 9A6E1A316F4148EAACE69326F5F99A6A7AC4E9B58B5C22082F6603DD964BFAD9
+SHA256 mssign32.dll 5532C1E7CE8320010B1AEE94FD6F3C2B07FB18F5EB8DAF59C224719A0BDD9BF9
+SHA256 opcservices.dll 91BD01CDFC90397E55AEB0D6182545545EC62A14C43A358817D9D7F9BFDF3419
+SHA256 signtool.exe 0D0189AF3356554A462C2A60D0D59F6006B68D743F5C0CC93C530B083706F075
+SHA256 signtool.exe.manifest C1A768E47B3D054EEE0D8AB9027EBA122A52BF6A058AE1C02E4DDCB96CF4B09F
+SHA256 wintrust.dll 380C0A0C4EFF9E0B267FCF95E77D6D6023C97C0CCA26770B64DEBC9826FC6754
+SHA256 wintrust.dll.ini CA458C3FF25D27A7C61674EE9547F13FC70C7208583CBFBA75CA39B4098FA21C
+SHA256 test_vm.ps1 7773AD2A27CDD3545DD15A0E4385B79F39F91460F0FCF44974EF33B38F8FE5F8
+
+
+TimeCreated : 12/27/2026 7:53:15 PM
+Id          : 33
+Message     : Activation context generation failed for "D:\sign\signtool.exe.Manifest". Dependent Assembly Microsoft.Windows.Build.Appx.AppxSip.dll,version="0.0.0.0" could not be found. Please use sxstrace.exe for detailed diagnosis.
+
+
+
+[stderr] Usage: signtool <command> [options] or signtool @<response file>
+
+  Valid commands:
+    sign       --  Sign files using an embedded signature.
+    timestamp  --  Timestamp previously-signed files.
+    verify     --  Verify embedded or catalog signatures.
+    catdb      --  Modify a catalog database.
+    remove     --  Remove embedded signature(s) or reduce the size of an
+                   embedded signed file.
+
+                   For help on a specific command, enter "signtool <command> /?"
+
+  Respsonse files should be formatted with one argument per line, with the first argument being the command. 
+  Multiple commands may be specified by separating with an empty line. For example, a file containing:
+  
+    sign
+    /n "My cert"
+    /fd SHA256
+    myfile.exe
+
+    verify
+    myfile.exe
+  
+  can be used to sign and verify myfile.exe by calling "signtool @responsefile".
+NATIVE_EXIT=0
+GUEST_SIGNTOOL_HELP_PASS
+Version 1.0.0.0
+Runs driver signability tests and creates the catalog(s).
+
+INF2CAT /driver:path /os:operatingSystem1[,os2]...
+        [/nocat] [/verbose]
+        [/drm[:file1[,file2]...]]
+        [/pe[:file1[,file2]...]]
+        [/pageHashes[:file1][,file2]...]]
+
+  /driver (/drv)    Indicates the path to the driver package follows.
+
+  path              Specifies the path to the driver package.
+
+  /os               Indicates the operating system(s) targeted by the driver
+                    package follows. The targeted operating system(s) is a
+                    comma separated list of the following values:
+
+  operatingSystem1  2000
+
+                    XP_X86           Server2003_X86
+                    XP_X64           Server2003_X64
+                                     Server2003_IA64
+
+                    Vista_X86        Server2008_X86
+                    Vista_X64        Server2008_X64
+                                     Server2008_IA64
+
+                    7_X86
+                    7_X64            Server2008R2_X64
+                                     Server2008R2_IA64
+
+                    8_X86
+                    8_X64            Server8_X64
+                    8_ARM
+
+                    6_3_X86
+                    6_3_X64          Server6_3_X64
+                    6_3_ARM
+
+                    10_X86
+                    10_X64           Server10_X64
+                                     Server10_ARM64
+
+                    10_AU_X86
+                    10_AU_X64        Server2016_X64
+
+                    10_RS2_X86
+                    10_RS2_X64
+
+                    10_RS3_X86
+                    10_RS3_X64
+                    10_RS3_ARM64
+                    10_RS4_X86
+                    10_RS4_X64
+                    10_RS4_ARM64
+                    10_RS5_X86
+                    10_RS5_X64       ServerRS5_X64
+                    10_RS5_ARM64     ServerRS5_ARM64
+                    10_19H1_X86
+                    10_19H1_X64
+                    10_19H1_ARM64
+                    10_VB_X86
+                    10_VB_X64
+                    10_VB_ARM64
+                    ServerFE_X64
+                    ServerFE_ARM64
+                    10_CO_X64
+                    10_CO_ARM64
+                    10_NI_X64
+                    10_NI_ARM64
+                    10_GE_X64
+                    10_GE_ARM64
+                    Server2025_X64
+                    Server2025_ARM64
+
+  /uselocaltime     Use local timezone while running driver
+                    timestamp verification tests. By default UTC is used.
+
+  /nocat            Prevents the creation of the catalog(s).
+
+  /verbose (/v)     Displays detailed console output.
+
+  /drm              (Deprecated command line arg. Add drm signature attribute in .inf file to add drm signature attribute)
+
+  /pe               (Deprecated command line arg. Add petrust signature attribute in .inf file to add petrust signature attribute)
+
+  /pageHashes       Include page hashes with files.  Optionally
+                    followed by a list of files.
+NATIVE_EXIT=0
+GUEST_INF2CAT_HELP_PASS
+PRIOR_FILE=Lab09Mf.sys ATTRIBUTES=ReadOnly, Archive SHA256=1A160AAB261B6B7B2CB9CE3A369DF95EBE7DCC539E6ECA0C770264EC5AF7EAA9 OWNER=BUILTIN\Администраторы
+PRIOR_READWRITE_OPEN=FAIL: Exception calling "Open" with "4" argument(s): "Access to the path 'C:\Lab9MfSafetyTest-20261227\package-runtimetest\Lab09Mf.sys' is denied."
+PRIOR_FILE=Lab09Mf.inf ATTRIBUTES=ReadOnly, Archive SHA256=3AFAEB7FAC3FA12F7C8FC0FC5FA63251E8899D4682A6C0C8CC0B27870933B934 OWNER=BUILTIN\Администраторы
+PRIOR_READWRITE_OPEN=FAIL: Exception calling "Open" with "4" argument(s): "Access to the path 'C:\Lab9MfSafetyTest-20261227\package-runtimetest\Lab09Mf.inf' is denied."
+EXACT_EXISTING_RSA_KEY_SIGN_VERIFY_PASS
+SHA256 Inf2Cat.exe B594728D38B271979367ABC8060A971B8E42422738009BE126710B1F5DD0FCBC
+SHA256 Inf2Cat.exe B594728D38B271979367ABC8060A971B8E42422738009BE126710B1F5DD0FCBC
+NEW_READWRITE_PASS=Inf2Cat.exe ATTRIBUTES=Archive
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.Cabinets.dll 0E6CFFC7B944B1357A7FEFE6FCE63221462CA06EAEF3D4CAD73ADC6D19F6B290
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.Cabinets.dll 0E6CFFC7B944B1357A7FEFE6FCE63221462CA06EAEF3D4CAD73ADC6D19F6B290
+NEW_READWRITE_PASS=Microsoft.UniversalStore.HardwareWorkflow.Cabinets.dll ATTRIBUTES=Archive
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.Catalogs.dll 7117E47751B1847BB7689275877494A1E3F3F89CCBAABA0D8C5F129B33B897D5
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.Catalogs.dll 7117E47751B1847BB7689275877494A1E3F3F89CCBAABA0D8C5F129B33B897D5
+NEW_READWRITE_PASS=Microsoft.UniversalStore.HardwareWorkflow.Catalogs.dll ATTRIBUTES=Archive
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.InfReader.dll EB390CE8B00FDE9240351DE0AD4220885E5F8C0F23ED9E49442DFBEE76C27753
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.InfReader.dll EB390CE8B00FDE9240351DE0AD4220885E5F8C0F23ED9E49442DFBEE76C27753
+NEW_READWRITE_PASS=Microsoft.UniversalStore.HardwareWorkflow.InfReader.dll ATTRIBUTES=Archive
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.SubmissionBuilder.dll 3F3BFA00C54420BD5D4DB1E863B13A4029E0B4949C3504E13A9B412AE5842A18
+SHA256 Microsoft.UniversalStore.HardwareWorkflow.SubmissionBuilder.dll 3F3BFA00C54420BD5D4DB1E863B13A4029E0B4949C3504E13A9B412AE5842A18
+NEW_READWRITE_PASS=Microsoft.UniversalStore.HardwareWorkflow.SubmissionBuilder.dll ATTRIBUTES=Archive
+SHA256 WindowsProtectedFiles.xml B6DCF5D577C4EB96A63DBA8E8F952CC9A1B6E7C21C6C5784AEC82B261ABEC640
+SHA256 WindowsProtectedFiles.xml B6DCF5D577C4EB96A63DBA8E8F952CC9A1B6E7C21C6C5784AEC82B261ABEC640
+NEW_READWRITE_PASS=WindowsProtectedFiles.xml ATTRIBUTES=Archive
+SHA256 appxpackaging.dll DFD97CB53F559227927A3209B302C38B29B014FC0F025C9162736430240F9D51
+SHA256 appxpackaging.dll DFD97CB53F559227927A3209B302C38B29B014FC0F025C9162736430240F9D51
+NEW_READWRITE_PASS=appxpackaging.dll ATTRIBUTES=Archive
+SHA256 appxsip.dll 69CF9267428FE86D596DD3E4C423089CFFB399147B5FB549A7D150830950F0A5
+SHA256 appxsip.dll 69CF9267428FE86D596DD3E4C423089CFFB399147B5FB549A7D150830950F0A5
+NEW_READWRITE_PASS=appxsip.dll ATTRIBUTES=Archive
+SHA256 Microsoft.Windows.Build.Appx.AppxPackaging.dll.manifest F75D57FC67FDC20A80F0A309250E34F76F74F89533B74422BE09EECB9E184A2F
+SHA256 Microsoft.Windows.Build.Appx.AppxPackaging.dll.manifest F75D57FC67FDC20A80F0A309250E34F76F74F89533B74422BE09EECB9E184A2F
+NEW_READWRITE_PASS=Microsoft.Windows.Build.Appx.AppxPackaging.dll.manifest ATTRIBUTES=Archive
+SHA256 Microsoft.Windows.Build.Appx.AppxSip.dll.manifest BF9DADC2A05E46F479F8BDC4EBDA515682449CFE04794AFB9B8A9CF12EDF7F4E
+SHA256 Microsoft.Windows.Build.Appx.AppxSip.dll.manifest BF9DADC2A05E46F479F8BDC4EBDA515682449CFE04794AFB9B8A9CF12EDF7F4E
+NEW_READWRITE_PASS=Microsoft.Windows.Build.Appx.AppxSip.dll.manifest ATTRIBUTES=Archive
+SHA256 Microsoft.Windows.Build.Appx.OpcServices.dll.manifest 7BABCE6A576B434C71B93797AC6968963A9C23FEEA56D8D45FAEEAA8175907EC
+SHA256 Microsoft.Windows.Build.Appx.OpcServices.dll.manifest 7BABCE6A576B434C71B93797AC6968963A9C23FEEA56D8D45FAEEAA8175907EC
+NEW_READWRITE_PASS=Microsoft.Windows.Build.Appx.OpcServices.dll.manifest ATTRIBUTES=Archive
+SHA256 Microsoft.Windows.Build.Signing.mssign32.dll.manifest E0C65F5B5F5AE116ABBB566DC7DDF95B666FC9A7F327AFA67502100954D8D713
+SHA256 Microsoft.Windows.Build.Signing.mssign32.dll.manifest E0C65F5B5F5AE116ABBB566DC7DDF95B666FC9A7F327AFA67502100954D8D713
+NEW_READWRITE_PASS=Microsoft.Windows.Build.Signing.mssign32.dll.manifest ATTRIBUTES=Archive
+SHA256 Microsoft.Windows.Build.Signing.wintrust.dll.manifest 9A6E1A316F4148EAACE69326F5F99A6A7AC4E9B58B5C22082F6603DD964BFAD9
+SHA256 Microsoft.Windows.Build.Signing.wintrust.dll.manifest 9A6E1A316F4148EAACE69326F5F99A6A7AC4E9B58B5C22082F6603DD964BFAD9
+NEW_READWRITE_PASS=Microsoft.Windows.Build.Signing.wintrust.dll.manifest ATTRIBUTES=Archive
+SHA256 mssign32.dll 5532C1E7CE8320010B1AEE94FD6F3C2B07FB18F5EB8DAF59C224719A0BDD9BF9
+SHA256 mssign32.dll 5532C1E7CE8320010B1AEE94FD6F3C2B07FB18F5EB8DAF59C224719A0BDD9BF9
+NEW_READWRITE_PASS=mssign32.dll ATTRIBUTES=Archive
+SHA256 opcservices.dll 91BD01CDFC90397E55AEB0D6182545545EC62A14C43A358817D9D7F9BFDF3419
+SHA256 opcservices.dll 91BD01CDFC90397E55AEB0D6182545545EC62A14C43A358817D9D7F9BFDF3419
+NEW_READWRITE_PASS=opcservices.dll ATTRIBUTES=Archive
+SHA256 signtool.exe 0D0189AF3356554A462C2A60D0D59F6006B68D743F5C0CC93C530B083706F075
+SHA256 signtool.exe 0D0189AF3356554A462C2A60D0D59F6006B68D743F5C0CC93C530B083706F075
+NEW_READWRITE_PASS=signtool.exe ATTRIBUTES=Archive
+SHA256 signtool.exe.manifest C1A768E47B3D054EEE0D8AB9027EBA122A52BF6A058AE1C02E4DDCB96CF4B09F
+SHA256 signtool.exe.manifest C1A768E47B3D054EEE0D8AB9027EBA122A52BF6A058AE1C02E4DDCB96CF4B09F
+NEW_READWRITE_PASS=signtool.exe.manifest ATTRIBUTES=Archive
+SHA256 wintrust.dll 380C0A0C4EFF9E0B267FCF95E77D6D6023C97C0CCA26770B64DEBC9826FC6754
+SHA256 wintrust.dll 380C0A0C4EFF9E0B267FCF95E77D6D6023C97C0CCA26770B64DEBC9826FC6754
+NEW_READWRITE_PASS=wintrust.dll ATTRIBUTES=Archive
+SHA256 wintrust.dll.ini CA458C3FF25D27A7C61674EE9547F13FC70C7208583CBFBA75CA39B4098FA21C
+SHA256 wintrust.dll.ini CA458C3FF25D27A7C61674EE9547F13FC70C7208583CBFBA75CA39B4098FA21C
+NEW_READWRITE_PASS=wintrust.dll.ini ATTRIBUTES=Archive
+SHA256 Lab09Mf.sys 1A160AAB261B6B7B2CB9CE3A369DF95EBE7DCC539E6ECA0C770264EC5AF7EAA9
+SHA256 Lab09Mf.sys 1A160AAB261B6B7B2CB9CE3A369DF95EBE7DCC539E6ECA0C770264EC5AF7EAA9
+NEW_READWRITE_PASS=Lab09Mf.sys ATTRIBUTES=Archive
+SHA256 Lab09Mf.inf 3AFAEB7FAC3FA12F7C8FC0FC5FA63251E8899D4682A6C0C8CC0B27870933B934
+SHA256 Lab09Mf.inf 3AFAEB7FAC3FA12F7C8FC0FC5FA63251E8899D4682A6C0C8CC0B27870933B934
+NEW_READWRITE_PASS=Lab09Mf.inf ATTRIBUTES=Archive
+SHA256 lab09mf.cat 0839D9B62088328EE4BE5DB6E562F7353585CAC8A655DD347A6D222950CED4AA
+SHA256 WritableTest-original-catalog.cat 0839D9B62088328EE4BE5DB6E562F7353585CAC8A655DD347A6D222950CED4AA
+NEW_READWRITE_PASS=WritableTest-original-catalog.cat ATTRIBUTES=Archive
+[stderr] Usage: signtool <command> [options] or signtool @<response file>
+
+  Valid commands:
+    sign       --  Sign files using an embedded signature.
+    timestamp  --  Timestamp previously-signed files.
+    verify     --  Verify embedded or catalog signatures.
+    catdb      --  Modify a catalog database.
+    remove     --  Remove embedded signature(s) or reduce the size of an
+                   embedded signed file.
+
+                   For help on a specific command, enter "signtool <command> /?"
+
+  Respsonse files should be formatted with one argument per line, with the first argument being the command. 
+  Multiple commands may be specified by separating with an empty line. For example, a file containing:
+  
+    sign
+    /n "My cert"
+    /fd SHA256
+    myfile.exe
+
+    verify
+    myfile.exe
+  
+  can be used to sign and verify myfile.exe by calling "signtool @responsefile".
+NATIVE_EXIT=0
+Version 1.0.0.0
+Runs driver signability tests and creates the catalog(s).
+
+INF2CAT /driver:path /os:operatingSystem1[,os2]...
+        [/nocat] [/verbose]
+        [/drm[:file1[,file2]...]]
+        [/pe[:file1[,file2]...]]
+        [/pageHashes[:file1][,file2]...]]
+
+  /driver (/drv)    Indicates the path to the driver package follows.
+
+  path              Specifies the path to the driver package.
+
+  /os               Indicates the operating system(s) targeted by the driver
+                    package follows. The targeted operating system(s) is a
+                    comma separated list of the following values:
+
+  operatingSystem1  2000
+
+                    XP_X86           Server2003_X86
+                    XP_X64           Server2003_X64
+                                     Server2003_IA64
+
+                    Vista_X86        Server2008_X86
+                    Vista_X64        Server2008_X64
+                                     Server2008_IA64
+
+                    7_X86
+                    7_X64            Server2008R2_X64
+                                     Server2008R2_IA64
+
+                    8_X86
+                    8_X64            Server8_X64
+                    8_ARM
+
+                    6_3_X86
+                    6_3_X64          Server6_3_X64
+                    6_3_ARM
+
+                    10_X86
+                    10_X64           Server10_X64
+                                     Server10_ARM64
+
+                    10_AU_X86
+                    10_AU_X64        Server2016_X64
+
+                    10_RS2_X86
+                    10_RS2_X64
+
+                    10_RS3_X86
+                    10_RS3_X64
+                    10_RS3_ARM64
+                    10_RS4_X86
+                    10_RS4_X64
+                    10_RS4_ARM64
+                    10_RS5_X86
+                    10_RS5_X64       ServerRS5_X64
+                    10_RS5_ARM64     ServerRS5_ARM64
+                    10_19H1_X86
+                    10_19H1_X64
+                    10_19H1_ARM64
+                    10_VB_X86
+                    10_VB_X64
+                    10_VB_ARM64
+                    ServerFE_X64
+                    ServerFE_ARM64
+                    10_CO_X64
+                    10_CO_ARM64
+                    10_NI_X64
+                    10_NI_ARM64
+                    10_GE_X64
+                    10_GE_ARM64
+                    Server2025_X64
+                    Server2025_ARM64
+
+  /uselocaltime     Use local timezone while running driver
+                    timestamp verification tests. By default UTC is used.
+
+  /nocat            Prevents the creation of the catalog(s).
+
+  /verbose (/v)     Displays detailed console output.
+
+  /drm              (Deprecated command line arg. Add drm signature attribute in .inf file to add drm signature attribute)
+
+  /pe               (Deprecated command line arg. Add petrust signature attribute in .inf file to add petrust signature attribute)
+
+  /pageHashes       Include page hashes with files.  Optionally
+                    followed by a list of files.
+NATIVE_EXIT=0
+LOCAL_VERIFIED_WRITABLE_TOOLS_AND_PACKAGE_PASS
+signtool.exe sign /sm /s My /sha1 07C567EDA9187B247083D1138E1537635FAF334E /fd SHA256 C:\Lab9MfSafetyTest-20261227\package-writabletest\Lab09Mf.sys
+Done Adding Additional Store
+Successfully signed: C:\Lab9MfSafetyTest-20261227\package-writabletest\Lab09Mf.sys
+NATIVE_EXIT=0
+Inf2Cat.exe /driver:C:\Lab9MfSafetyTest-20261227\package-writabletest /os:10_GE_X64 /verbose
+Processing directory (C:\Lab9MfSafetyTest-20261227\package-writabletest\) file (lab09mf.inf)
+Processing directory (C:\Lab9MfSafetyTest-20261227\package-writabletest\) file (lab09mf.sys)
+Parsing INF: C:\Lab9MfSafetyTest-20261227\package-writabletest\lab09mf.inf
+Finished parsing INFs
+Processing INF: C:\Lab9MfSafetyTest-20261227\package-writabletest\lab09mf.inf
+Finished processing INFs
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+Testing driver package...
+
+Signability test complete.
+
+Errors:
+None
+
+Warnings:
+None
+
+Catalog generation complete.
+C:\Lab9MfSafetyTest-20261227\package-writabletest\lab09mf.cat
+NATIVE_EXIT=0
+signtool.exe sign /sm /s My /sha1 07C567EDA9187B247083D1138E1537635FAF334E /fd SHA256 C:\Lab9MfSafetyTest-20261227\package-writabletest\lab09mf.cat
+Done Adding Additional Store
+Successfully signed: C:\Lab9MfSafetyTest-20261227\package-writabletest\lab09mf.cat
+NATIVE_EXIT=0
+
+
+Path             : C:\Lab9MfSafetyTest-20261227\package-writabletest\Lab09Mf.sys
+Status           : Valid
+StatusMessage    : Signature verified.
+SignerThumbprint : 07C567EDA9187B247083D1138E1537635FAF334E
+
+Path             : C:\Lab9MfSafetyTest-20261227\package-writabletest\lab09mf.cat
+Status           : Valid
+StatusMessage    : Signature verified.
+SignerThumbprint : 07C567EDA9187B247083D1138E1537635FAF334E
+
+
+
+signtool.exe verify /pa /v /c C:\Lab9MfSafetyTest-20261227\package-writabletest\lab09mf.cat C:\Lab9MfSafetyTest-20261227\package-writabletest\Lab09Mf.sys
+
+Verifying: C:\Lab9MfSafetyTest-20261227\package-writabletest\Lab09Mf.sys
+File is signed in catalog: C:\Lab9MfSafetyTest-20261227\package-writabletest\lab09mf.cat
+Hash of file (sha1): 94568A9E238404EFC491EDC00B335C85A3C55B10
+
+Signing Certificate Chain:
+    Issued to: Lab9 MF disposable clone test only
+    Issued by: Lab9 MF disposable clone test only
+    Expires:   Tue Dec 29 19:42:24 2026
+    SHA1 hash: 07C567EDA9187B247083D1138E1537635FAF334E
+
+File is not timestamped.
+
+Successfully verified: C:\Lab9MfSafetyTest-20261227\package-writabletest\Lab09Mf.sys
+
+Number of files successfully Verified: 1
+Number of warnings: 0
+Number of errors: 0
+NATIVE_EXIT=0
+
+Algorithm Hash                                                             Path
+--------- ----                                                             ----
+SHA256    41E2919A1D5CF55C4D3CBEC67B8D53E188B034AB4066815259D515778C5DB2B6 C:\Lab9MfSafetyTest-20261227\package-writabletest\lab09mf.cat
+SHA256    3AFAEB7FAC3FA12F7C8FC0FC5FA63251E8899D4682A6C0C8CC0B27870933B934 C:\Lab9MfSafetyTest-20261227\package-writabletest\Lab09Mf.inf
+SHA256    9CA1790E00F84F58559A1DA36683F233BBED6F59EF6528305BDC72664D0DEE6F C:\Lab9MfSafetyTest-20261227\package-writabletest\Lab09Mf.sys
+
+
+SIGNATURE_AND_CATALOG_PASS
+pnputil.exe /add-driver C:\Lab9MfSafetyTest-20261227\package-writabletest\Lab09Mf.inf /install
+Microsoft PnP Utility
+
+Adding driver package:  Lab09Mf.inf
+Driver package added successfully.
+Published Name:         oem5.inf
+Driver package installed on device: 
+
+Total driver packages:  1
+Added driver packages:  1
+NATIVE_EXIT=0
+PUBLISHED_INF=oem5.inf
+SHA256 test_vm-runtime.ps1 77ECFE25A7C1F181987FD106A6A14268AF01361630CEDEC096BB97505B02E2AF
+fltmc.exe load Lab09Mf
+NATIVE_EXIT=0
+fltmc.exe filters
+
+Filter Name                     Num Instances    Altitude    Frame
+------------------------------  -------------  ------------  -----
+bindflt                                 1       409800         0
+UCPD                                    8       385250.5       0
+Lab09Mf                                 0       385123         0
+WdFilter                                8       328010         0
+applockerfltr                           7       265000         0
+storqosflt                              0       244000         0
+wcifs                                   0       189900         0
+CldFlt                                  0       180451         0
+bfs                                    10       150000         0
+FileCrypt                               0       141100         0
+luafv                                   1       135000         0
+UnionFS                                 0       130850         0
+npsvctrig                               1        46000         0
+Wof                                     4        40700         0
+FileInfo                                8        40500         0
+NATIVE_EXIT=0
+fltmc.exe attach Lab09Mf X:
+
+ATTACH successful... Instance Name: Lab09Mf Instance
+NATIVE_EXIT=0
+fltmc.exe instances -f Lab09Mf
+
+Instances for Lab09Mf filter:
+
+Volume Name                              Altitude        Instance Name       Frame  VlStatus
+-------------------------------------  ------------  ----------------------  -----  --------
+X:                                        385123     Lab09Mf Instance          0
+NATIVE_EXIT=0
+PASS: existing-name create failed
+PASS: DeleteOnClose removed fixture
+
+TimeCreated             Id ProviderName Message
+-----------             -- ------------ -------
+12/27/2026 8:11:11 PM 2306 Lab09Mf      CLEANUP: new.txt
+12/27/2026 8:11:11 PM 2305 Lab09Mf      CREATE: new.txt
+12/27/2026 8:11:11 PM 2306 Lab09Mf      CLEANUP: new.txt
+12/27/2026 8:11:11 PM 2305 Lab09Mf      CREATE: delete.txt
+12/27/2026 8:11:11 PM 2306 Lab09Mf      CLEANUP: delete.txt
+
+
+PASS: new.txt CREATE
+PASS: new.txt CLEANUP
+PASS: existing open and failed create do not duplicate CREATE
+PASS: delete.txt CREATE
+PS>TerminatingError(): "FAIL: delete.txt CLEANUP_DELETE_PENDING"
+fltmc.exe detach Lab09Mf X:
+NATIVE_EXIT=0
+fltmc.exe unload Lab09Mf
+NATIVE_EXIT=0
+PS>TerminatingError(): "FAIL: delete.txt CLEANUP_DELETE_PENDING"
+pnputil.exe /delete-driver oem5.inf /uninstall
+Microsoft PnP Utility
+
+Driver package uninstalled.
+Driver package deleted successfully.
+NATIVE_EXIT=0
+**********************
+Windows PowerShell transcript end
+End time: 20261227201142
+**********************

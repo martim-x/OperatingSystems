@@ -1,0 +1,123 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261227203659
+Username: WIN11-ORACLE12\tim
+RunAs User: WIN11-ORACLE12\tim
+Configuration Name: 
+Machine: WIN11-ORACLE12 (Microsoft Windows NT 10.0.26200.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File D:\Complete-Lab9.ps1
+Process ID: 2732
+PSVersion: 5.1.26100.8457
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.8457
+BuildVersion: 10.0.26100.8457
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Lab9MfSafetyTest-20261227\Complete-transcript.txt
+ISOLATED_CLONE_UUID=64D7FC71-951C-4796-8297-AE69BFE87EA8 MODEL=VirtualBox
+
+Windows Boot Loader
+-------------------
+identifier              {current}
+device                  partition=C:
+path                    \WINDOWS\system32\winload.efi
+description             Windows 11
+locale                  ru-RU
+inherit                 {bootloadersettings}
+recoverysequence        {fcb3a517-6360-11f1-9be4-95e910a767b4}
+displaymessageoverride  Recovery
+recoveryenabled         Yes
+testsigning             Yes
+isolatedcontext         Yes
+allowedinmemorysettings 0x15000075
+osdevice                partition=C:
+systemroot              \WINDOWS
+resumeobject            {fcb3a515-6360-11f1-9be4-95e910a767b4}
+nx                      OptIn
+bootmenupolicy          Standard
+NATIVE_EXIT=0
+PRESERVED_SHA256=8B6F5FF5BF2FA113ABE5592C44BE39299BC1C3E8EA121837660F3FD311F7F283 WritableTest-transcript.txt
+PRESERVED_SHA256=7E58C149F948271C5B69C72385564E21EF1AEE510F47A55C172FBEECB656D1B4 DispositionTest-transcript.txt
+PRESERVED_SHA256=5AEFF7C2AC635B4A5EC83A8A001A6F7DDEE185F64C002278B1B0D89474175A7B first-runtime-events.csv
+PRESERVED_SHA256=A57AC92DD7FCC039C19D4F3E3E9AEEF7FEC1113344E97066A51160A4D979C13E first-runtime-Lab09Mf.evtx
+PASS: Guest transcript and X evidence match: WritableTest-transcript.txt
+PASS: Guest transcript and X evidence match: DispositionTest-transcript.txt
+PASS: First runtime: SIGNATURE_AND_CATALOG_PASS
+PASS: First runtime: PUBLISHED_INF=oem5.inf
+PASS: First runtime: PASS: DeleteOnClose removed fixture
+PASS: First runtime: PASS: existing-name create failed
+PASS: First runtime: PASS: new.txt CREATE
+PASS: First runtime: PASS: new.txt CLEANUP
+PASS: First runtime: PASS: existing open and failed create do not duplicate CREATE
+PASS: First runtime: PASS: delete.txt CREATE
+PASS: First runtime: fltmc.exe detach Lab09Mf X:
+PASS: First runtime: fltmc.exe unload Lab09Mf
+PASS: First runtime: Driver package deleted successfully.
+PASS: First-run CSV and EVTX each contain 5 actual events
+PASS: CSV/EVTX matching event record 793
+PASS: CSV/EVTX matching event record 794
+PASS: CSV/EVTX matching event record 795
+PASS: CSV/EVTX matching event record 796
+PASS: CSV/EVTX matching event record 797
+PASS: First CREATE new.txt exactly once
+PASS: First CLEANUP new.txt
+PASS: First CREATE/CLEANUP deleted file
+PASS: First additional deletion-intent marker 2307 absent, recorded honestly
+
+TimeCreated           Id   ProviderName Message
+-----------           --   ------------ -------
+12/27/2026 8:11:11 PM 2305 Lab09Mf
+12/27/2026 8:11:11 PM 2306 Lab09Mf
+12/27/2026 8:11:11 PM 2306 Lab09Mf
+12/27/2026 8:11:11 PM 2305 Lab09Mf
+12/27/2026 8:11:11 PM 2306 Lab09Mf
+
+
+PASS: Fixture directory X:\Lab09-mf-Test
+PASS: Not a reparse point
+PASS: Fixture directory X:\Lab09-mf-Test\sub
+PASS: Not a reparse point
+PASS: Fixture directory X:\Lab09-mf-Outside
+PASS: Not a reparse point
+PASS: Actual first deleted file remains absent
+PASS: Nested control file was created
+PASS: Outside control file was created
+PASS: No nested or outside events in first runtime
+
+Filter Name                     Num Instances    Altitude    Frame
+------------------------------  -------------  ------------  -----
+bindflt                                 1       409800         0
+UCPD                                    7       385250.5       0
+WdFilter                                7       328010         0
+applockerfltr                           6       265000         0
+storqosflt                              0       244000         0
+wcifs                                   0       189900         0
+CldFlt                                  0       180451         0
+bfs                                     9       150000         0
+FileCrypt                               0       141100         0
+luafv                                   1       135000         0
+UnionFS                                 0       130850         0
+npsvctrig                               1        46000         0
+Wof                                     4        40700         0
+FileInfo                                7        40500         0
+NATIVE_EXIT=0
+PASS: Lab09Mf filter and altitude absent
+PASS: Previously published oem5.inf and Lab09Mf driver package absent
+
+
+ImagePath       : \SystemRoot\System32\DriverStore\FileRepository\lab09mf.inf_amd64_4a6517402c55d418\Lab09Mf.sys
+Type            : 2
+Start           : 4
+DisplayName     : @oem5.inf,%DisplayName%;Lab09Mf educational file monitor
+DependOnService : {FltMgr}
+
+
+
+PS>TerminatingError(): "FAIL: Only exact stopped residual Lab09Mf service identity confirmed"
+**********************
+Windows PowerShell transcript end
+End time: 20261227203701
+**********************

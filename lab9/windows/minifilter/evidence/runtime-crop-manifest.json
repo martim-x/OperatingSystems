@@ -1,0 +1,121 @@
+[
+  {
+    "file": "win09mf-install.png",
+    "source": "install-user.png",
+    "source_sha256": "3bb3f06d33e1c04c80c3b46e158a705da1e4fdec955ff7bc573da794f7f6e7ce",
+    "rect": [
+      0,
+      0,
+      1240,
+      565
+    ],
+    "crop_sha256": "5f8073096612c1ffaa546684551accf297a420ce45cd9fb7d12a944610b35e9b",
+    "size": [
+      1240,
+      565
+    ],
+    "note": "User-supplied actual signature verification and package registration; Num Lock overlay is outside selected region"
+  },
+  {
+    "file": "win09mf-attach.png",
+    "source": "clone-writable-runtime-current.png",
+    "source_sha256": "f37370993d186c2f02d14d02764b283c29628d7b33df6e15052bf54308dac662",
+    "rect": [
+      0,
+      0,
+      810,
+      582
+    ],
+    "crop_sha256": "6d012e4d4ed08cecb9bfbf42e7d3f2c66dd260c60df138ea55bc861083833589",
+    "size": [
+      810,
+      582
+    ],
+    "note": "Original actual fltmc load/filter/attach and instance listing"
+  },
+  {
+    "file": "win09mf-events.png",
+    "source": "clone-writable-runtime-current.png",
+    "source_sha256": "f37370993d186c2f02d14d02764b283c29628d7b33df6e15052bf54308dac662",
+    "rect": [
+      0,
+      584,
+      640,
+      841
+    ],
+    "crop_sha256": "684307ce37182f3626e92d3e5db0f3d72799e9daa74054a3e097c78a12a3f53c",
+    "size": [
+      640,
+      257
+    ],
+    "note": "Actual first runtime System event list and CREATE/CLEANUP controls"
+  },
+  {
+    "file": "win09mf-controls.png",
+    "source": "clone-complete-guard.png",
+    "source_sha256": "9357a9d389164f8640c19ae1019cf1a925b00ddd451a288569d92286f5feb85c",
+    "rect": [
+      0,
+      22,
+      710,
+      378
+    ],
+    "crop_sha256": "583288987a653de647fd0ae866191284564a75e6f567e040cbef6a64712b5a27",
+    "size": [
+      710,
+      356
+    ],
+    "note": "Post-run checks of deletion, nested/outside and optional 2307 absent; journal messages no longer resolved after package removal"
+  },
+  {
+    "file": "win09mf-remove.png",
+    "source": "clone-writable-runtime-current.png",
+    "source_sha256": "f37370993d186c2f02d14d02764b283c29628d7b33df6e15052bf54308dac662",
+    "rect": [
+      0,
+      843,
+      1060,
+      1203
+    ],
+    "crop_sha256": "f45f403dda58d70016d771e6f5be267520d80c59a52176c6b98ca1b8c68cf572",
+    "size": [
+      1060,
+      360
+    ],
+    "note": "Actual detach/unload and package removal; original residual-service guard error retained"
+  },
+  {
+    "file": "win09mf-scm.png",
+    "source": "clone-closeout-success.png",
+    "source_sha256": "970f2d4c81d2f39b4a374c44451be7d6376c0bbabe30bf94561739189389e187",
+    "rect": [
+      0,
+      54,
+      680,
+      525
+    ],
+    "crop_sha256": "40e4e5ede588a731a62d6e930d054f76a0d785ac32ecf4af41171268976c20f1",
+    "size": [
+      680,
+      471
+    ],
+    "note": "Actual stopped service confirmed by SCM, delete returned SUCCESS and query returned 1060; registry absent"
+  },
+  {
+    "file": "win09mf-closeout.png",
+    "source": "clone-closeout-success.png",
+    "source_sha256": "970f2d4c81d2f39b4a374c44451be7d6376c0bbabe30bf94561739189389e187",
+    "rect": [
+      0,
+      794,
+      1060,
+      1144
+    ],
+    "crop_sha256": "dce5e2b656e5cb54de71c758efb56cce1557d728376fa47f2864c4436cdf64f3",
+    "size": [
+      1060,
+      350
+    ],
+    "note": "Actual final filter/package absence, file after unload with no new event, export and unchanged first evidence, assignment acceptance PASS; exit 0"
+  }
+]

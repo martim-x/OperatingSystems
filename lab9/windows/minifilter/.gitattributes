@@ -1,0 +1,6 @@
+# Preserve original guest evidence byte-for-byte, across OS and Git settings.
+evidence/*-transcript.txt binary
+evidence/*.csv binary
+evidence/*.evtx binary
+# Stable SHA256 of the unified runner on all checkouts.
+test_vm.ps1 text eol=lf
