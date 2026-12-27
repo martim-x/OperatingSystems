@@ -220,7 +220,7 @@ struct Simulation {
     int active = -1;
     bool stop = false;
     std::exception_ptr failure;
-    Clock::time_point start, deadline;
+    Clock::time_point start;
     int cycles = 0, allocated = 0, freed = 0, exited = 0, denied = 0;
 
     void turn(int id) {
@@ -266,7 +266,7 @@ struct Simulation {
         while (true) {
             dispatch.wait(lock, [this, id] { return stop || active == id; });
             if (stop) return;
-            const auto end = deadline;
+            const auto end = Clock::now() + std::chrono::seconds(1);
             lock.unlock();
             std::exception_ptr error;
             try {
@@ -301,7 +301,7 @@ struct Simulation {
     void report(const char* label) const {
         memory.verify();
         const double elapsed = std::chrono::duration<double>(Clock::now() - start).count();
-        std::printf("\n%s %ds | elapsed=%.1fs | cycles=%d\n", label, cycles, elapsed, cycles);
+        std::printf("\n%s %ds | elapsed=%.1fs | cycles=%d\n", label, static_cast<int>(elapsed), elapsed, cycles);
         std::puts("Thread State  Used  RAM/1024  Swap/2048  Faults  Run(s)  Swap(s)");
         Stats total;
         int usedTotal = 0, ramTotal = 0, swapTotal = 0;
@@ -344,6 +344,7 @@ struct Simulation {
         std::printf("Lab-08d | seed=%u | threads=%d | page=%d elements | virtual/thread=%d\n",
                     Seed, ThreadCount, PageSize, VirtualSize);
         start = Clock::now();
+        auto nextReport = start + std::chrono::seconds(10);
         report("AT");
         while (count != 0) {
             const int selected = draw(rng, 0, count - 1);
@@ -352,7 +353,6 @@ struct Simulation {
                 std::unique_lock<std::mutex> lock(gate);
                 // Publish one turn. No other thread touches Memory or the RNG until it completes.
                 active = id;
-                deadline = start + std::chrono::seconds(cycles + 1);
                 dispatch.notify_all();
                 completed.wait(lock, [this] { return active == -1; });
                 if (failure) std::rethrow_exception(failure);
@@ -362,7 +362,12 @@ struct Simulation {
                 --count;
             }
             ++cycles;
-            if (cycles % 10 == 0) report("AT");
+            // Read memory only between turns. Skip missed ticks after suspension.
+            const auto now = Clock::now();
+            if (now >= nextReport) {
+                report("AT");
+                do { nextReport += std::chrono::seconds(10); } while (nextReport <= now);
+            }
         }
         for (std::thread& t : workers) t.join();
         if (!memory.empty()) throw std::logic_error("memory not released");
