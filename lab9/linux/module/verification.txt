@@ -1,0 +1,59 @@
+Host kernel: 6.6.87.2-microsoft-standard-WSL2; disposable guest: 7.0.0-56-generic
+Temporary package extraction only, no apt install
+$ make KDIR=<extracted matching headers> CC=x86_64-linux-gnu-gcc W=1
+make: Entering directory '/tmp/lab09-mf-vm-77AxxD5r/module'
+make -C "/tmp/lab09-mf-vm-77AxxD5r/root/usr/src/linux-headers-7.0.0-56-generic" M="/tmp/lab09-mf-vm-77AxxD5r/module" modules
+make[1]: Entering directory '/tmp/lab09-mf-vm-77AxxD5r/root/usr/src/linux-headers-7.0.0-56-generic'
+make[2]: Entering directory '/tmp/lab09-mf-vm-77AxxD5r/module'
+warning: pahole version differs from the one used to build the kernel
+  The kernel was built with: 131
+  You are using:             0
+  CC [M]  lab09_mf.o
+  MODPOST Module.symvers
+  CC [M]  lab09_mf.mod.o
+  CC [M]  .module-common.o
+  LD [M]  lab09_mf.ko
+  BTF [M] lab09_mf.ko
+Skipping BTF generation for lab09_mf.ko due to unavailability of vmlinux
+make[2]: Leaving directory '/tmp/lab09-mf-vm-77AxxD5r/module'
+make[1]: Leaving directory '/tmp/lab09-mf-vm-77AxxD5r/root/usr/src/linux-headers-7.0.0-56-generic'
+make: Leaving directory '/tmp/lab09-mf-vm-77AxxD5r/module'
+QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)
+$ qemu-system-x86_64 -machine pc,accel=tcg -cpu max -smp 1 -m 768 -nic none -display none (initramfs-only, no disks or shared directories)
+LAB09 isolated Linux VM
+Lab-09-mf kernel: 7.0.0-56-generic
+Watch: /tmp/lab09-mf-watch-XXHoKD6Z
+--- Invalid path and load ---
+$ insmod lab09_mf.ko watch_dir=/tmp/lab09-mf-watch-XXHoKD6Z/missing
+insmod: can't insert '/lab09_mf.ko': unknown symbol in module, or unknown parameter
+[    2.135094] lab09_mf: watch path unavailable error=-2
+PASS: missing path refused (kernel ENOENT=-2), no module loaded
+$ insmod lab09_mf.ko watch_dir=/tmp/lab09-mf-watch-XXHoKD6Z
+lab09_mf               94208  0 
+--- Successful creation/deletion, no false events ---
+$ touch new.txt; touch new.txt; open existing with O_CREAT
+rm: can't remove '/tmp/lab09-mf-watch-XXHoKD6Z/new.txt': No such file or directory
+$ create held.txt; open fd; unlink; read through open fd; close
+PASS: deleted name while open fd retained data
+$ create and delete 'space name.txt'
+Unmonitored nested/outside files created and deleted
+--- Unload and verify actual kernel log ---
+$ rmmod lab09_mf
+[    2.181041] lab09_mf: loaded directory_inode=2 scope=one-directory
+[    2.196832] lab09_mf: seq=1 op=CREATE name=new.txt utc=1798307201.186067149
+[    2.208755] lab09_mf: seq=2 op=DELETE name=new.txt utc=1798307201.198257852
+[    2.215563] lab09_mf: seq=3 op=CREATE name=held.txt utc=1798307201.205131188
+[    2.217975] lab09_mf: seq=4 op=DELETE name=held.txt utc=1798307201.207579240
+[    2.227559] lab09_mf: seq=5 op=CREATE name=space%20name.txt utc=1798307201.217038492
+[    2.230545] lab09_mf: seq=6 op=DELETE name=space%20name.txt utc=1798307201.220102408
+[    2.244219] lab09_mf: unloaded accepted=6 logged=6 dropped=0
+PASS: 3 CREATE + 3 DELETE; no false events; timestamp; unload; dropped=0
+--- Repeat load/unload ---
+[    2.419630] lab09_mf: loaded directory_inode=2 scope=one-directory
+[    2.423073] lab09_mf: seq=1 op=CREATE name=reload.txt utc=1798307201.412486519
+[    2.425440] lab09_mf: seq=2 op=DELETE name=reload.txt utc=1798307201.415002625
+[    2.429031] lab09_mf: unloaded accepted=2 logged=2 dropped=0
+PASS: repeat load/unload, 2 events, module absent
+LAB09_MF_TEST_PASS
+LAB09_VM_PASS
+QEMU exited; verified guest PASS

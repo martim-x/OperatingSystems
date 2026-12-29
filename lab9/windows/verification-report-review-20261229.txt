@@ -1,0 +1,12 @@
+2026-12-29: targeted screenshot review. Existing 23 figures and original live minifilter captures retained.
+PrintRow: fresh tools/prepare-windows.ps1 -Lab 9 build run-155074, CMD stdin redirection demo/review.in: Open students.txt, Add -1 Smirnov A.A., PrintRow -1, PrintRows, Close, Exit. Actual screen PID=36144 HANDLE=0xb8, Added row 4, Position: 4: Smirnov A.A., 4 rows, Exit code 0.
+Signature screenshot: displayed exact archived lines from signtool.exe verify /pa /v /c through PUBLISHED_INF=oem5.inf in WritableTest-transcript.txt (guest execution 2026-12-27); not a new verification or driver installation.
+Controls screenshot: Get-WinEvent -Path first-runtime-Lab09Mf.evtx, sorted RecordId 793..797, File=Properties[1]; operation mapped from IDs 2305/2306; original control PASS lines read from Complete-transcript.txt. No changes to guest or host driver.
+Original archive SHA-256:
+WritableTest-transcript.txt 8b6f5ff5bf2fa113abe5592c44be39299bc1c3e8ea121837660f3fd311f7f283
+Complete-transcript.txt 0e892caa79b458e29efd3c015c7f363e0156103ccee9a75c98de0e421fc600ca
+first-runtime-Lab09Mf.evtx a57ac92dd7fcc039c19d4f3e3e9aeef7fec1113344e97066a51160a4d979c13e
+New image SHA-256:
+win09b-add-printrow.png 8a13ac9d63a8921224589eba26775e471324d627a450c143c32e9a57f91e1786
+win09mf-install-transcript.png 2d1483bf0c59eff3b4b65e45bb416f45d6c520740a8e2959307efdba12bcffec
+win09mf-controls-events.png 459c27effab8f68c0e18d46d470b7ed21716b91c9e88ddd153f3b6fddb6b72f0
